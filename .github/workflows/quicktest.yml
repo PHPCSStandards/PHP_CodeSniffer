@@ -4,7 +4,6 @@ on:
   # Run on pushes to all branches except the main branches.
   push:
     branches-ignore:
-      - 3.x
       - 4.x
     paths-ignore:
       - '**.md'

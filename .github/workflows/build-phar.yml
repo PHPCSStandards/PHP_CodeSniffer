@@ -5,7 +5,6 @@ on:
   # Prevent the build from running when there are only irrelevant changes.
   push:
     branches:
-      - 3.x
       - 4.x
     paths:
       - '.github/workflows/build-phar.yml'
