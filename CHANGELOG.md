@@ -2,9 +2,27 @@
 
 The file documents changes to the PHP_CodeSniffer project.
 
-## [Unreleased]
+## [3.13.7] - 2026-12-31
 
-_Nothing yet._
+### Added
+- Runtime support for PHP 8.6. All known PHP 8.6 deprecation notices have been fixed.
+    - Syntax support for new PHP 8.6 features will follow in a future (4.x) release.
+    - If you find any PHP 8.6 deprecation notices which were missed, please report them.
+
+### Changed
+- Various housekeeping, including improvements to the tests and documentation.
+    - Thanks to [Kagan MacTane][@kmactane], [Rodrigo Primo][@rodrigoprimo] and [Juliette Reinders Folmer][@jrfnl] for their contributions.
+
+### Fixed
+- Fixed bug [#1485]: Generators: the fallback for missing document titles to use the file name was broken on Windows when PHP was compiled with libxml >= 21500 (as it will be in PHP 8.6).
+- Fixed bug [#1609]: The Diff report has received security hardening.
+    - Thanks to [Jace][@manus-use] and [Juliette Reinders Folmer][@jrfnl] for the patch.
+
+### Other
+- This is the last release in the 3.x series and ends the extended period of security and PHP compatibility support for the 3.x branch.
+
+[#1485]: https://github.com/PHPCSStandards/PHP_CodeSniffer/pull/1485
+[#1609]: https://github.com/PHPCSStandards/PHP_CodeSniffer/pull/1609
 
 
 ## [3.13.6] - 2026-08-06
@@ -7794,7 +7812,7 @@ Additionally, thanks to [Alexander Turek][@derrabus] for consulting on the repo 
 === Link list for release links ====
 -->
 
-[Unreleased]: https://github.com/PHPCSStandards/PHP_CodeSniffer/compare/3.13.6...3.x
+[3.13.7]:     https://github.com/PHPCSStandards/PHP_CodeSniffer/compare/3.13.6...3.13.7
 [3.13.6]:     https://github.com/PHPCSStandards/PHP_CodeSniffer/compare/3.13.5...3.13.6
 [3.13.5]:     https://github.com/PHPCSStandards/PHP_CodeSniffer/compare/3.13.4...3.13.5
 [3.13.4]:     https://github.com/PHPCSStandards/PHP_CodeSniffer/compare/3.13.3...3.13.4
@@ -8032,6 +8050,7 @@ Additionally, thanks to [Alexander Turek][@derrabus] for consulting on the repo 
 [@kdebisschop]:         https://github.com/kdebisschop
 [@kenguest]:            https://github.com/kenguest
 [@klausi]:              https://github.com/klausi
+[@kmactane]:            https://github.com/kmactane
 [@Konafets]:            https://github.com/Konafets
 [@kristofser]:          https://github.com/kristofser
 [@ksimka]:              https://github.com/ksimka
@@ -8044,6 +8063,7 @@ Additionally, thanks to [Alexander Turek][@derrabus] for consulting on the repo 
 [@MacDada]:             https://github.com/MacDada
 [@Majkl578]:            https://github.com/Majkl578
 [@manuelpichler]:       https://github.com/manuelpichler
+[@manus-use]:           https://github.com/manus-use
 [@marcospassos]:        https://github.com/marcospassos
 [@MarkBaker]:           https://github.com/MarkBaker
 [@MarkMaldaba]:         https://github.com/MarkMaldaba
