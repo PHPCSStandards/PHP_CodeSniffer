@@ -225,7 +225,7 @@ final class TypecastsTest extends AbstractTokenizerTestCase
         }
 
         // Make sure there are no stray tokens.
-        // This assertion requires all type casts tested via this test to be followed whitespace + a variable.
+        // This assertion requires all type casts tested via this test to be followed by whitespace + a variable.
         $this->assertSame(T_WHITESPACE, $tokens[($target + 1)]['code'], 'Stray tokens detected');
         $this->assertSame(T_VARIABLE, $tokens[($target + 2)]['code'], 'Stray tokens detected');
     }
