@@ -10,8 +10,8 @@
 
 namespace PHP_CodeSniffer\Tests\Core\Tokenizers\PHP;
 
-use PHP_CodeSniffer\Util\Tokens;
 use PHP_CodeSniffer\Tests\Core\Tokenizers\AbstractTokenizerTestCase;
+use PHP_CodeSniffer\Util\Tokens;
 
 final class EnumCaseTest extends AbstractTokenizerTestCase
 {

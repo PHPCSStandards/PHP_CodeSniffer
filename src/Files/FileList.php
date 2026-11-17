@@ -27,7 +27,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReturnTypeWillChange;
 
-class FileList implements Iterator, Countable
+class FileList implements Countable, Iterator
 {
 
     /**

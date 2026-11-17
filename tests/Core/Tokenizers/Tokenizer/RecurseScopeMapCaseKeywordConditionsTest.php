@@ -10,8 +10,8 @@
 
 namespace PHP_CodeSniffer\Tests\Core\Tokenizers\Tokenizer;
 
-use PHP_CodeSniffer\Util\Tokens;
 use PHP_CodeSniffer\Tests\Core\Tokenizers\AbstractTokenizerTestCase;
+use PHP_CodeSniffer\Util\Tokens;
 
 final class RecurseScopeMapCaseKeywordConditionsTest extends AbstractTokenizerTestCase
 {
