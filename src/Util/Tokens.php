@@ -502,6 +502,18 @@ final class Tokens
     ]);
 
     /**
+     * Tokens that open named OO structure scopes.
+     *
+     * @var array<int|string, int|string>
+     */
+    public const NAMED_OO_SCOPES = [
+        T_CLASS     => T_CLASS,
+        T_INTERFACE => T_INTERFACE,
+        T_TRAIT     => T_TRAIT,
+        T_ENUM      => T_ENUM,
+    ];
+
+    /**
      * Tokens that open class and object scopes.
      *
      * @var array<int|string, int|string>
