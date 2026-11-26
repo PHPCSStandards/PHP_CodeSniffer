@@ -93,13 +93,8 @@ final class GetDeclarationNameTest extends AbstractMethodTestCase
     public function testGetDeclarationName($testMarker, $expected, $targetType = null)
     {
         if (isset($targetType) === false) {
-            $targetType = [
-                T_CLASS,
-                T_INTERFACE,
-                T_TRAIT,
-                T_ENUM,
-                T_FUNCTION,
-            ];
+            $targetType = Tokens::NAMED_OO_SCOPES;
+            $targetType[T_FUNCTION] = T_FUNCTION;
         }
 
         $target = $this->getTargetToken($testMarker, $targetType);
