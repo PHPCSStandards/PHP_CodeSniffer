@@ -1295,10 +1295,7 @@ class File
         $tokenCode = $this->tokens[$stackPtr]['code'];
 
         if ($tokenCode !== T_FUNCTION
-            && $tokenCode !== T_CLASS
-            && $tokenCode !== T_INTERFACE
-            && $tokenCode !== T_TRAIT
-            && $tokenCode !== T_ENUM
+            && isset(Tokens::NAMED_OO_SCOPES[$tokenCode]) === false
         ) {
             throw new RuntimeException('Token type "' . $this->tokens[$stackPtr]['type'] . '" is not T_FUNCTION, T_CLASS, T_INTERFACE, T_TRAIT or T_ENUM');
         }

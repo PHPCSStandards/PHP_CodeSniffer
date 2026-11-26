@@ -514,17 +514,11 @@ final class Tokens
     ];
 
     /**
-     * Tokens that open class and object scopes.
+     * Tokens that open OO structure scopes.
      *
      * @var array<int|string, int|string>
      */
-    public const OO_SCOPE_TOKENS = [
-        T_CLASS      => T_CLASS,
-        T_ANON_CLASS => T_ANON_CLASS,
-        T_INTERFACE  => T_INTERFACE,
-        T_TRAIT      => T_TRAIT,
-        T_ENUM       => T_ENUM,
-    ];
+    public const OO_SCOPE_TOKENS = (self::NAMED_OO_SCOPES + [T_ANON_CLASS => T_ANON_CLASS]);
 
     /**
      * Tokens representing PHP magic constants.
