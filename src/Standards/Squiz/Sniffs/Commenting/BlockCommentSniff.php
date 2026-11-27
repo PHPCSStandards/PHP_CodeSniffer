@@ -81,12 +81,10 @@ class BlockCommentSniff implements Sniff
             } while (true);
 
             $ignore  = Tokens::SCOPE_MODIFIERS;
+            $ignore += Tokens::METHOD_MODIFIERS;
             $ignore += Tokens::NAMED_OO_SCOPES;
             $ignore += [
                 T_FUNCTION => T_FUNCTION,
-                T_FINAL    => T_FINAL,
-                T_STATIC   => T_STATIC,
-                T_ABSTRACT => T_ABSTRACT,
                 T_CONST    => T_CONST,
                 T_VAR      => T_VAR,
                 T_READONLY => T_READONLY,
