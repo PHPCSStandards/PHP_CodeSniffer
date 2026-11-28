@@ -700,8 +700,7 @@ class PHP extends Tokenizer
                 }
 
                 // Types in typed constants should not be touched, but the constant name should be.
-                if ((isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === true
-                    && $finalTokens[$lastNotEmptyToken]['code'] === T_CONST)
+                if ($finalTokens[$lastNotEmptyToken]['code'] === T_CONST
                     || $insideConstDeclaration === true
                 ) {
                     $preserveKeyword = true;
@@ -2593,8 +2592,7 @@ class PHP extends Tokenizer
 
                     // True/false/parent/self/static in typed constants should be fixed to their own token,
                     // but the constant name should not be.
-                    if ((isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === true
-                        && $finalTokens[$lastNotEmptyToken]['code'] === T_CONST)
+                    if ($finalTokens[$lastNotEmptyToken]['code'] === T_CONST
                         || $insideConstDeclaration === true
                     ) {
                         // Find the next non-empty token.
