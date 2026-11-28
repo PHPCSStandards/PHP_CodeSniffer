@@ -286,9 +286,13 @@ namespace Match {}
 // Intentional fatal error. Match is now a reserved keyword.
 class Foo extends Match {}
 
-/* testNoMatchImplementedClassDeclaration */
+/* testNoMatchImplemented1ClassDeclaration */
 // Intentional fatal error. Match is now a reserved keyword.
 class Bar implements Match {}
+
+/* testNoMatchImplemented2ClassDeclaration */
+// Intentional fatal error. Match is now a reserved keyword.
+class Bar implements Something, Match {}
 
 /* testNoMatchInUseStatement */
 // Intentional fatal error in PHP < 8. Match is now a reserved keyword.
