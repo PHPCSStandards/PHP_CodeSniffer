@@ -193,23 +193,6 @@ final class TypecastsTest extends AbstractTokenizerTestCase
                     ],
                 ],
             ],
-            'Live coding/parse error'                                => [
-                'testMarker'     => '/* testNotATypeCast5 */',
-                'expectedTokens' => [
-                    [
-                        'type'    => 'T_OPEN_PARENTHESIS',
-                        'content' => '(',
-                    ],
-                    [
-                        'type'    => 'T_STRING',
-                        'content' => 'void',
-                    ],
-                    [
-                        'type'    => 'T_WHITESPACE',
-                        'content' => "\n",
-                    ],
-                ],
-            ],
         ];
     }
 

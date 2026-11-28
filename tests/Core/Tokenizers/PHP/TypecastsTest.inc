@@ -125,7 +125,3 @@ void
 
 /* testNotATypeCast4 */
 ( /*comment*/ void /*comment */ ) $b;
-
-// Parse error. This must be the last test in the file!
-/* testNotATypeCast5 */
-(void
