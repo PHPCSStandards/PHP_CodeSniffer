@@ -2066,23 +2066,20 @@ class PHP extends Tokenizer
                 || $token[0] === T_MATCH)
             ) {
                 $isMatch = false;
-                for ($x = ($stackPtr + 1); $x < $numTokens; $x++) {
-                    if (isset($tokens[$x][0], Tokens::EMPTY_TOKENS[$tokens[$x][0]]) === true) {
-                        continue;
-                    }
+                if (isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === false) {
+                    for ($x = ($stackPtr + 1); $x < $numTokens; $x++) {
+                        if (isset($tokens[$x][0], Tokens::EMPTY_TOKENS[$tokens[$x][0]]) === true) {
+                            continue;
+                        }
 
-                    if ($tokens[$x] !== '(') {
-                        // This is not a match expression.
+                        if ($tokens[$x] !== '(') {
+                            // This is not a match expression.
+                            break;
+                        }
+
+                        $isMatch = true;
                         break;
                     }
-
-                    if (isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === true) {
-                        // Also not a match expression.
-                        break;
-                    }
-
-                    $isMatch = true;
-                    break;
                 }
 
                 if ($isMatch === true && $token[0] === T_STRING) {
