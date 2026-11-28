@@ -33,7 +33,6 @@ class PHP extends Tokenizer
         T_ENUM_CASE                => true,
         T_EXTENDS                  => true,
         T_IMPLEMENTS               => true,
-        T_ATTRIBUTE                => true,
         T_NEW                      => true,
         T_CONST                    => true,
         T_NS_SEPARATOR             => true,
