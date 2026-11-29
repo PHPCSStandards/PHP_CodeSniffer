@@ -1365,6 +1365,30 @@ class PHP extends Tokenizer
                     }
 
                     if (($scope === 0 || $scope === 1) && $tokens[$i][0] === T_SWITCH) {
+                        // A "switch" token which is the name of a function or method
+                        // (a semi-reserved keyword) does not start a switch statement,
+                        // so keep walking back towards the enum keyword.
+                        $prev = $i;
+                        do {
+                            --$prev;
+                        } while (
+                            isset($tokens[$prev]) === true
+                            && (
+                                $tokens[$prev] === '&'
+                                || (
+                                    is_array($tokens[$prev]) === true
+                                    && in_array($tokens[$prev][0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true) === true
+                                )
+                            )
+                        );
+
+                        if (isset($tokens[$prev]) === true
+                            && is_array($tokens[$prev]) === true
+                            && $tokens[$prev][0] === T_FUNCTION
+                        ) {
+                            continue;
+                        }
+
                         $switchCases[$stackPtr] = true;
                         break;
                     }

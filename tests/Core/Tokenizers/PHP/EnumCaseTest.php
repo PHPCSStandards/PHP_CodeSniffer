@@ -61,6 +61,7 @@ final class EnumCaseTest extends AbstractTokenizerTestCase
             'enum case, integer value in more complex enum'              => ['/* testEnumCaseInComplexEnum */'],
             'enum case, keyword in mixed case'                           => ['/* testEnumCaseIsCaseInsensitive */'],
             'enum case, after switch statement'                          => ['/* testEnumCaseAfterSwitch */'],
+            'enum case, after method named "switch"'                     => ['/* testEnumCaseAfterMethodNamedSwitch */'],
             'enum case, after switch statement using alternative syntax' => ['/* testEnumCaseAfterSwitchWithEndSwitch */'],
             'enum case, nested in alt syntax switch 1'                   => ['/* testEnumCaseNestedInAltSyntaxSwitch1 */'],
             'enum case, nested in alt syntax switch 2'                   => ['/* testEnumCaseNestedInAltSyntaxSwitch2 */'],
