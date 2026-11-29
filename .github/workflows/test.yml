@@ -302,8 +302,12 @@ jobs:
         custom_ini: [false]
 
         include:
-          # Also run one coverage build with custom ini settings for testing the DisallowShortOpenTag sniff.
+          # Also run coverage builds with custom ini settings for testing the DisallowShortOpenTag sniff
+          # and the PHP open tag tokenization.
           # Also run with a disabled extension for testing the handling of unsettable ini settings by PHPCS.
+          - php: '7.2'
+            os: 'ubuntu-latest'
+            custom_ini: true
           - php: '8.6'
             os: 'ubuntu-latest'
             custom_ini: true
