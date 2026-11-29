@@ -25,7 +25,7 @@ final class BackfillReadonlyTest extends AbstractTokenizerTestCase
      *                            Defaults to lowercase "readonly".
      *
      * @dataProvider dataReadonly
-     * @covers       PHP_CodeSniffer\Tokenizers\PHP::processAdditional
+     * @covers       PHP_CodeSniffer\Tokenizers\PHP::tokenize
      *
      * @return void
      */
@@ -182,7 +182,7 @@ final class BackfillReadonlyTest extends AbstractTokenizerTestCase
      *                             Defaults to `T_STRING`.
      *
      * @dataProvider dataNotReadonly
-     * @covers       PHP_CodeSniffer\Tokenizers\PHP::processAdditional
+     * @covers       PHP_CodeSniffer\Tokenizers\PHP::tokenize
      *
      * @return void
      */
