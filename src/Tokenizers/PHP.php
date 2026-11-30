@@ -1402,7 +1402,8 @@ class PHP extends Tokenizer
                 Asymmetric visibility for PHP < 8.4
             */
 
-            if ($tokenIsArray === true
+            if (PHP_VERSION_ID < 80400
+                && $tokenIsArray === true
                 && in_array($token[0], [T_PUBLIC, T_PROTECTED, T_PRIVATE], true) === true
                 && ($stackPtr + 3) < $numTokens
                 && $tokens[($stackPtr + 1)] === '('
@@ -1932,7 +1933,8 @@ class PHP extends Tokenizer
                 So look for and combine these tokens in earlier versions.
             */
 
-            if ($tokenIsArray === true
+            if (PHP_VERSION_ID < 70400
+                && $tokenIsArray === true
                 && $token[0] === T_COALESCE
                 && isset($tokens[($stackPtr + 1)]) === true
                 && $tokens[($stackPtr + 1)][0] === '='
@@ -1955,7 +1957,8 @@ class PHP extends Tokenizer
                 So look for and combine these tokens in earlier versions.
             */
 
-            if ($tokenIsArray === false
+            if (PHP_VERSION_ID < 80000
+                && $tokenIsArray === false
                 && $token[0] === '?'
                 && isset($tokens[($stackPtr + 1)]) === true
                 && is_array($tokens[($stackPtr + 1)]) === true
@@ -2379,7 +2382,8 @@ class PHP extends Tokenizer
                 Backfill the T_FN token for PHP versions < 7.4.
             */
 
-            if ($tokenIsArray === true
+            if (PHP_VERSION_ID < 70400
+                && $tokenIsArray === true
                 && $token[0] === T_STRING
                 && strtolower($token[1]) === 'fn'
                 && isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === false
