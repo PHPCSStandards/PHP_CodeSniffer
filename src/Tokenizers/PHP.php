@@ -1647,18 +1647,8 @@ class PHP extends Tokenizer
                     && is_array($tokens[$i]) === false
                     && $tokens[$i] === ':'
                 ) {
-                    // Get the previous non-empty token.
-                    for ($j = ($stackPtr - 1); $j > 0; $j--) {
-                        if (is_array($tokens[$j]) === false
-                            || isset(Tokens::EMPTY_TOKENS[$tokens[$j][0]]) === false
-                        ) {
-                            break;
-                        }
-                    }
-
-                    if (is_array($tokens[$j]) === false
-                        && ($tokens[$j] === '('
-                        || $tokens[$j] === ',')
+                    if ($finalTokens[$lastNotEmptyToken]['code'] === T_OPEN_PARENTHESIS
+                        || $finalTokens[$lastNotEmptyToken]['code'] === T_COMMA
                     ) {
                         $newToken            = [];
                         $newToken['code']    = T_PARAM_NAME;
@@ -2695,21 +2685,7 @@ class PHP extends Tokenizer
                     $isInlineIf = true;
 
                     // Make sure this isn't a named parameter label.
-                    // Get the previous non-empty token.
-                    for ($i = ($stackPtr - 1); $i > 0; $i--) {
-                        if (isset($tokens[$i]) === false) {
-                            // Ignore skipped tokens (related to PHP 8+ slash/hash comment vs new line retokenization).
-                            continue;
-                        }
-
-                        if (is_array($tokens[$i]) === false
-                            || isset(Tokens::EMPTY_TOKENS[$tokens[$i][0]]) === false
-                        ) {
-                            break;
-                        }
-                    }
-
-                    if ($tokens[$i][0] === T_PARAM_NAME) {
+                    if ($finalTokens[$lastNotEmptyToken]['code'] === T_PARAM_NAME) {
                         $isInlineIf = false;
                         if (PHP_CODESNIFFER_VERBOSITY > 1) {
                             StatusWriter::write('* token is parameter label, not T_INLINE_ELSE', 2);
