@@ -155,3 +155,28 @@ enum Issue1562: string {
     /* testEnumCaseAfterSwitchAsMethodName2 */
     case Baz = 'baz';
 }
+
+enum Enum {
+    /* testEnumCaseInEnumWithLegalKeywordNameEnum */
+    case FOO;
+}
+
+// This line is a reset belonging with the below keyword name related tests.
+// When things are tokenized correctly, this reset isn't needed, but when they're not, it is,
+// so for the purpose of these tests we need this reset.
+switch(true) {}
+
+enum if {
+    /* testEnumCaseInEnumWithIllegalKeywordNameIf */
+    case FOO;
+}
+
+enum clone {
+    /* testEnumCaseInEnumWithIllegalKeywordNameClone */
+    case FOO;
+}
+
+enum true: string {
+    /* testEnumCaseInEnumWithIllegalKeywordNameTrue */
+    case FOO = 'foo';
+}

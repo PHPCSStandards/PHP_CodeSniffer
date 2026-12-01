@@ -88,6 +88,10 @@ final class RecurseScopeMapCaseKeywordConditionsTest extends AbstractTokenizerTe
             'enum case, "declare" as case name after "switch" case name' => ['/* testEnumCaseNamedDeclare */'],
             'enum case, after enum method named switch'                  => ['/* testEnumCaseAfterSwitchAsMethodName1 */'],
             'enum case, second case after enum method named switch'      => ['/* testEnumCaseAfterSwitchAsMethodName2 */'],
+            'enum case, in enum named "enum" (this is valid)'            => ['/* testEnumCaseInEnumWithLegalKeywordNameEnum */'],
+            'enum case, in enum named "if" (parse error)'                => ['/* testEnumCaseInEnumWithIllegalKeywordNameIf */'],
+            'enum case, in enum named "clone" (parse error)'             => ['/* testEnumCaseInEnumWithIllegalKeywordNameClone */'],
+            'enum case, in enum named "true" (fatal error)'              => ['/* testEnumCaseInEnumWithIllegalKeywordNameTrue */'],
         ];
     }
 

@@ -149,6 +149,26 @@ enum Issue1562: string {
     case Baz = 'baz';
 }
 
+enum Enum {
+    /* testEnumCaseInEnumWithLegalKeywordNameEnum */
+    case FOO;
+}
+
+enum if {
+    /* testEnumCaseInEnumWithIllegalKeywordNameIf */
+    case FOO;
+}
+
+enum clone {
+    /* testEnumCaseInEnumWithIllegalKeywordNameClone */
+    case FOO;
+}
+
+enum true: string {
+    /* testEnumCaseInEnumWithIllegalKeywordNameTrue */
+    case FOO = 'foo';
+}
+
 // Test for https://github.com/squizlabs/PHP_CodeSniffer/issues/497
 switch ($value):
     /* testSwitchCaseScopeCloserSharedWithSwitch */

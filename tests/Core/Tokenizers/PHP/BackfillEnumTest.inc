@@ -41,6 +41,19 @@ enum /* testEnumAsClassNameAfterEnumKeyword */ Enum {}
 /* testEnumIsCaseInsensitive */
 EnUm Enum {}
 
+/* testEnumWithIfAsClassName */
+enum if {}
+
+/* testEnumWithCloneAsClassName */
+enum clone {
+    case FOO;
+}
+
+/* testEnumWithTrueAsClassName */
+enum true: string {
+    case FOO = 'foo';
+}
+
 /* testEnumUsedAsClassName */
 class Enum {
     /* testEnumUsedAsClassConstantName */

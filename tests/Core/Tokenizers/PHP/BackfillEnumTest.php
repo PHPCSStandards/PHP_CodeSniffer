@@ -122,6 +122,29 @@ final class BackfillEnumTest extends AbstractTokenizerTestCase
                 'openerOffset' => 4,
                 'closerOffset' => 5,
             ],
+
+            // Reserved keywords are not allowed as name for enum, but the tokenizer should
+            // still handle this correctly as otherwise, the scope setting for the rest of the
+            // file will be broken.
+            'enum keyword when "if" is the name for the construct (parse error)'            => [
+                'testMarker'   => '/* testEnumWithIfAsClassName */',
+                'testContent'  => 'enum',
+                'openerOffset' => 4,
+                'closerOffset' => 5,
+            ],
+            'enum keyword when "clone" is the name for the construct (parse error)'         => [
+                'testMarker'   => '/* testEnumWithCloneAsClassName */',
+                'testContent'  => 'enum',
+                'openerOffset' => 4,
+                'closerOffset' => 12,
+            ],
+            'enum keyword when "true" is the name for the construct (fatal error)'          => [
+                'testMarker'   => '/* testEnumWithTrueAsClassName */',
+                'testContent'  => 'enum',
+                'openerOffset' => 7,
+                'closerOffset' => 19,
+            ],
+
             'enum - declaration containing comment'                                         => [
                 'testMarker'   => '/* testDeclarationContainingComment */',
                 'testContent'  => 'enum',
