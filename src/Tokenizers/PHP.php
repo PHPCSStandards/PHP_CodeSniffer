@@ -1351,6 +1351,12 @@ class PHP extends Tokenizer
 
                 for ($i = ($stackPtr - 1); $i > 0; $i--) {
                     if ($tokens[$i] === '}') {
+                        if ($scope === 0) {
+                            // This indicates a tokenizer error for the enum keyword.
+                            // Break out as we've definitely left the enum/switch.
+                            break;
+                        }
+
                         $scope++;
                         continue;
                     }

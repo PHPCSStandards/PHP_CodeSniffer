@@ -161,11 +161,6 @@ enum Enum {
     case FOO;
 }
 
-// This line is a reset belonging with the below keyword name related tests.
-// When things are tokenized correctly, this reset isn't needed, but when they're not, it is,
-// so for the purpose of these tests we need this reset.
-switch(true) {}
-
 enum if {
     /* testEnumCaseInEnumWithIllegalKeywordNameIf */
     case FOO;
