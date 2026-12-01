@@ -66,6 +66,13 @@ final class BackfillEnumTest extends AbstractTokenizerTestCase
         $this->assertSame($enum, $tokens[$scopeCloser]['scope_condition']);
         $this->assertSame($scopeOpener, $tokens[$scopeCloser]['scope_opener']);
         $this->assertSame($scopeCloser, $tokens[$scopeCloser]['scope_closer']);
+
+        // Now verify that the next token (the enum name) is correctly tokenized as T_STRING.
+        $nextNonEmpty   = $this->phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($enum + 1), null, true);
+        $nextTokenArray = $tokens[$nextNonEmpty];
+
+        $this->assertSame(T_STRING, $nextTokenArray['code'], 'Token name tokenized as ' . $nextTokenArray['type'] . ', not T_STRING (code)');
+        $this->assertSame('T_STRING', $nextTokenArray['type'], 'Token name tokenized as ' . $nextTokenArray['type'] . ', not T_STRING (type)');
     }
 
 
