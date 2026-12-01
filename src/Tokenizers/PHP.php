@@ -1132,6 +1132,8 @@ class PHP extends Tokenizer
 
             if (PHP_VERSION_ID < 80500
                 && $token[0] === '('
+                // We need - at least - two more tokens.
+                && ($stackPtr + 2) < $numTokens
             ) {
                 $content = $token[0];
                 $i       = ($stackPtr + 1);
@@ -1152,7 +1154,8 @@ class PHP extends Tokenizer
                     $content .= $tokens[$i][1];
                     ++$i;
 
-                    if (is_array($tokens[$i]) === true
+                    if ($i < $numTokens
+                        && is_array($tokens[$i]) === true
                         && $tokens[$i][0] === T_WHITESPACE
                         && strpos($tokens[$i][1], "\n") === false
                         && strpos($tokens[$i][1], "\r") === false
@@ -1161,7 +1164,7 @@ class PHP extends Tokenizer
                         ++$i;
                     }
 
-                    if ($tokens[$i][0] === ')') {
+                    if ($i < $numTokens && $tokens[$i][0] === ')') {
                         $content .= $tokens[$i][0];
 
                         $finalTokens[$newStackPtr] = [
