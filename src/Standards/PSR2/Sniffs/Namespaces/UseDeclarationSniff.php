@@ -77,6 +77,12 @@ class UseDeclarationSniff implements Sniff
             $error = 'There must be one USE keyword per declaration';
 
             if ($tokens[$next]['code'] === T_COMMA) {
+                $nextAfterComma = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($next + 1), null, true);
+                if ($nextAfterComma === false) {
+                    // Live coding or parse error.
+                    return;
+                }
+
                 $fix = $phpcsFile->addFixableError($error, $stackPtr, 'MultipleDeclarations');
                 if ($fix === true) {
                     switch ($tokens[($stackPtr + 2)]['content']) {
