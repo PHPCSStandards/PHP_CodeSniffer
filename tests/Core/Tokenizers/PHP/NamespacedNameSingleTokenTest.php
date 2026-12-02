@@ -1155,6 +1155,208 @@ final class NamespacedNameSingleTokenTest extends AbstractTokenizerTestCase
                 ],
             ],
 
+            'attribute class instantiation, unqualified name, at start'                                   => [
+                'testMarker'     => '/* testUnqualifiedNameAtStart */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_STRING',
+                        'content' => 'Unqualified',
+                    ],
+                    [
+                        'type'    => 'T_ATTRIBUTE_END',
+                        'content' => ']',
+                    ],
+                ],
+            ],
+            'attribute class instantiation, unqualified name, at start with parentheses'                  => [
+                'testMarker'     => '/* testUnqualifiedNameAtStartWithParenthesis */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_STRING',
+                        'content' => 'Unqualified',
+                    ],
+                    [
+                        'type'    => 'T_OPEN_PARENTHESIS',
+                        'content' => '(',
+                    ],
+                ],
+            ],
+            'attribute class instantiation, partially qualified name, at start'                           => [
+                'testMarker'     => '/* testPartiallyQualifiedNameAtStart */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_NAME_QUALIFIED',
+                        'content' => 'Partially\Qualified',
+                    ],
+                    [
+                        'type'    => 'T_WHITESPACE',
+                        'content' => '  ',
+                    ],
+                    [
+                        'type'    => 'T_ATTRIBUTE_END',
+                        'content' => ']',
+                    ],
+                ],
+            ],
+            'attribute class instantiation, fully qualified name, at start with parentheses'              => [
+                'testMarker'     => '/* testFullyQualifiedNameAtStart */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_NAME_FULLY_QUALIFIED',
+                        'content' => '\Fully\Qualified',
+                    ],
+                    [
+                        'type'    => 'T_OPEN_PARENTHESIS',
+                        'content' => '(',
+                    ],
+                ],
+            ],
+            'attribute class instantiation, namespace relative name, at start'                            => [
+                'testMarker'     => '/* testNamespaceRelativeNameAtStart */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_NAME_RELATIVE',
+                        'content' => 'namespace\Relative',
+                    ],
+                    [
+                        'type'    => 'T_ATTRIBUTE_END',
+                        'content' => ']',
+                    ],
+                ],
+            ],
+
+            'attribute class instantiation, unqualified name, middle'                                     => [
+                'testMarker'     => '/* testUnqualifiedNameMiddle */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_STRING',
+                        'content' => 'UnqualifiedB',
+                    ],
+                    [
+                        'type'    => 'T_COMMA',
+                        'content' => ',',
+                    ],
+                ],
+            ],
+            'attribute class instantiation, unqualified name, middle with parentheses'                    => [
+                'testMarker'     => '/* testUnqualifiedNameMiddleWithParenthesis */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_STRING',
+                        'content' => 'UnqualifiedB',
+                    ],
+                    [
+                        'type'    => 'T_OPEN_PARENTHESIS',
+                        'content' => '(',
+                    ],
+                ],
+            ],
+            'attribute class instantiation, partially qualified name, middle with parentheses'            => [
+                'testMarker'     => '/* testPartiallyQualifiedNameMiddle */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_NAME_QUALIFIED',
+                        'content' => 'Partially\Qualified',
+                    ],
+                    [
+                        'type'    => 'T_OPEN_PARENTHESIS',
+                        'content' => '(',
+                    ],
+                ],
+            ],
+            'attribute class instantiation, fully qualified name, middle'                                 => [
+                'testMarker'     => '/* testFullyQualifiedNameMiddle */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_NAME_FULLY_QUALIFIED',
+                        'content' => '\Fully\Qualified',
+                    ],
+                    [
+                        'type'    => 'T_COMMA',
+                        'content' => ',',
+                    ],
+                ],
+            ],
+            'attribute class instantiation, namespace relative name, middle'                              => [
+                'testMarker'     => '/* testNamespaceRelativeNameMiddle */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_NAME_RELATIVE',
+                        'content' => 'namespace\Relative',
+                    ],
+                    [
+                        'type'    => 'T_COMMA',
+                        'content' => ',',
+                    ],
+                ],
+            ],
+
+            'attribute class instantiation, unqualified name, at end'                                     => [
+                'testMarker'     => '/* testUnqualifiedNameAtEnd */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_STRING',
+                        'content' => 'UnqualifiedB',
+                    ],
+                    [
+                        'type'    => 'T_ATTRIBUTE_END',
+                        'content' => ']',
+                    ],
+                ],
+            ],
+            'attribute class instantiation, unqualified name, at end with parentheses'                    => [
+                'testMarker'     => '/* testUnqualifiedNameAtEndWithParenthesis */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_STRING',
+                        'content' => 'UnqualifiedB',
+                    ],
+                    [
+                        'type'    => 'T_OPEN_PARENTHESIS',
+                        'content' => '(',
+                    ],
+                ],
+            ],
+            'attribute class instantiation, partially qualified name, at end'                             => [
+                'testMarker'     => '/* testPartiallyQualifiedNameAtEnd */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_NAME_QUALIFIED',
+                        'content' => 'Partially\Qualified',
+                    ],
+                    [
+                        'type'    => 'T_ATTRIBUTE_END',
+                        'content' => ']',
+                    ],
+                ],
+            ],
+            'attribute class instantiation, fully qualified name, at end, trailing comma'                 => [
+                'testMarker'     => '/* testFullyQualifiedNameAtEnd */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_NAME_FULLY_QUALIFIED',
+                        'content' => '\Fully\Qualified',
+                    ],
+                    [
+                        'type'    => 'T_COMMA',
+                        'content' => ',',
+                    ],
+                ],
+            ],
+            'attribute class instantiation, namespace relative name, at end with parentheses'             => [
+                'testMarker'     => '/* testNamespaceRelativeNameAtEnd */',
+                'expectedTokens' => [
+                    [
+                        'type'    => 'T_NAME_RELATIVE',
+                        'content' => 'namespace\Relative',
+                    ],
+                    [
+                        'type'    => 'T_OPEN_PARENTHESIS',
+                        'content' => '(',
+                    ],
+                ],
+            ],
+
             'function call, namespace relative, with whitespace (invalid in PHP 8)'                       => [
                 'testMarker'     => '/* testInvalidInPHP8Whitespace */',
                 'expectedTokens' => [
