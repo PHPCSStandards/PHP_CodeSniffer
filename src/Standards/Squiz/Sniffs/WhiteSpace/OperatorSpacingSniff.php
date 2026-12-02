@@ -342,12 +342,7 @@ class OperatorSpacingSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
 
-        if ($tokens[$stackPtr]['code'] === T_DECLARE) {
-            return false;
-        }
-
         // Skip default values in function declarations.
-        // Skip declare statements.
         if ($tokens[$stackPtr]['code'] === T_EQUAL) {
             if (isset($tokens[$stackPtr]['nested_parenthesis']) === true) {
                 $parentheses = $tokens[$stackPtr]['nested_parenthesis'];
