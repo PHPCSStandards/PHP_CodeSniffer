@@ -107,7 +107,8 @@ class UseDeclarationSniff implements Sniff
             if ($tokens[$next]['code'] === T_COMMA) {
                 $fix = $phpcsFile->addFixableError($error, $stackPtr, 'MultipleDeclarations');
                 if ($fix === true) {
-                    switch ($tokens[($stackPtr + 2)]['content']) {
+                    $nextNonEmpty = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
+                    switch (strtolower($tokens[$nextNonEmpty]['content'])) {
                         case 'const':
                             $baseUse = 'use const';
                             break;

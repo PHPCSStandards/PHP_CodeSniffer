@@ -12,10 +12,12 @@ use const My\Full\otherconstant;
 use BarClass as Bar;
 use FooClass;
 use BazClass as Baz;
-use function My\Full\functionname as somefunction;
+use FUNCTION My\Full\functionname as somefunction;
 use function My\Full\otherfunction;
-use const My\Full\constantname as someconstant;
+use /* comment */ const My\Full\constantname as someconstant;
 use const My\Full\otherconstant;
+use function My\Full\functionname;
+use function My\Full\otherfunction;
 use /* comment */Foo\Bar;
 use /** comment */Foo\Baz;
 use // comment
