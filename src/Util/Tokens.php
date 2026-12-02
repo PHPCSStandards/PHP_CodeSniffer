@@ -144,6 +144,10 @@ if (defined('T_PRIVATE_SET') === false) {
 }
 
 // Some PHP 8.5 tokens, replicated for lower versions.
+if (defined('T_PIPE') === false) {
+    define('T_PIPE', 'PHPCS_T_PIPE');
+}
+
 if (defined('T_VOID_CAST') === false) {
     define('T_VOID_CAST', 'PHPCS_T_VOID_CAST');
 }
@@ -663,6 +667,7 @@ final class Tokens
         T_SPACESHIP           => 5,
         T_COALESCE            => 5,
         T_COALESCE_EQUAL      => 5,
+        T_PIPE                => 5,
 
         T_SL                  => 5,
         T_SR                  => 5,

@@ -153,6 +153,10 @@ final class TokenNameTest extends TestCase
                 'expected'  => 'T_PRIVATE_SET',
             ],
 
+            'PHP 8.5 native token, polyfilled: T_PIPE'                                    => [
+                'tokenCode' => T_PIPE,
+                'expected'  => 'T_PIPE',
+            ],
             'PHP 8.5 native token, polyfilled: T_VOID_CAST'                               => [
                 'tokenCode' => T_VOID_CAST,
                 'expected'  => 'T_VOID_CAST',

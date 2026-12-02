@@ -439,6 +439,7 @@ class PHP extends Tokenizer
         T_OPEN_TAG_WITH_ECHO       => 3,
         T_OR_EQUAL                 => 2,
         T_PLUS_EQUAL               => 2,
+        T_PIPE                     => 2,
         T_PRINT                    => 5,
         T_PRIVATE                  => 7,
         T_PRIVATE_SET              => 12,
@@ -1981,6 +1982,30 @@ class PHP extends Tokenizer
                 $newToken['code']    = T_NULLSAFE_OBJECT_OPERATOR;
                 $newToken['type']    = 'T_NULLSAFE_OBJECT_OPERATOR';
                 $newToken['content'] = '?->';
+                $finalTokens[$newStackPtr] = $newToken;
+
+                $newStackPtr++;
+                $stackPtr++;
+                continue;
+            }
+
+            /*
+                Before PHP 8.5, the |> operator was tokenized as
+                T_BITWISE_OR followed by T_GREATER_THAN.
+                So look for and combine these tokens in earlier versions.
+            */
+
+            if (PHP_VERSION_ID < 80500
+                && $tokenIsArray === false
+                && $token[0] === '|'
+                && isset($tokens[($stackPtr + 1)]) === true
+                && is_array($tokens[($stackPtr + 1)]) === false
+                && $tokens[($stackPtr + 1)] === '>'
+            ) {
+                $newToken            = [];
+                $newToken['code']    = T_PIPE;
+                $newToken['type']    = 'T_PIPE';
+                $newToken['content'] = '|>';
                 $finalTokens[$newStackPtr] = $newToken;
 
                 $newStackPtr++;
