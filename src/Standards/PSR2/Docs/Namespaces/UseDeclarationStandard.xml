@@ -1,40 +1,70 @@
-<documentation title="Namespace Declarations">
+<documentation title="Use Declaration">
     <standard>
     <![CDATA[
-    Each use declaration must contain only one namespace and must come after the first namespace declaration.  There should be one blank line after the final use statement.
+    There must be a single space after the use keyword in import use statements.
     ]]>
     </standard>
     <code_comparison>
-        <code title="Valid: One use declaration per namespace.">
+        <code title="Valid: A single space after the use keyword.">
         <![CDATA[
-use \Foo;
-use \Bar;
+use<em> </em>\Foo;
         ]]>
         </code>
-        <code title="Invalid: Multiple namespaces in a use declaration.">
+        <code title="Invalid: Multiple spaces after the use keyword.">
         <![CDATA[
-use <em>\Foo, \Bar</em>;
+use<em>   </em>\Foo;
         ]]>
         </code>
     </code_comparison>
+    <standard>
+    <![CDATA[
+    Each import use statement must import a single item.
+    ]]>
+    </standard>
     <code_comparison>
-        <code title="Valid: Use statements come after first namespace.">
+        <code title="Valid: One import per use statement.">
         <![CDATA[
-namespace \Foo;
+<em>use</em> \Foo;
+<em>use</em> \Bar;
+<em>use</em> \Baz\ClassA;
+<em>use</em> \Baz\ClassB;
+        ]]>
+        </code>
+        <code title="Invalid: Multiple imports in one use statement.">
+        <![CDATA[
+use \Foo<em>,</em> \Bar;
+use \Baz\<em>{</em>ClassA, ClassB<em>}</em>;
+        ]]>
+        </code>
+    </code_comparison>
+    <standard>
+    <![CDATA[
+    Import use statements must come after the first namespace declaration.
+    ]]>
+    </standard>
+    <code_comparison>
+        <code title="Valid: Import use statement after the namespace declaration.">
+        <![CDATA[
+<em>namespace Foo;</em>
 
 use \Bar;
         ]]>
         </code>
-        <code title="Invalid: Namespace declared after use.">
+        <code title="Invalid: Import use statement before the namespace declaration.">
         <![CDATA[
 use \Bar;
 
-namespace \Foo;
+<em>namespace Foo;</em>
         ]]>
         </code>
     </code_comparison>
+    <standard>
+    <![CDATA[
+    There must be one blank line after the last import use statement.
+    ]]>
+    </standard>
     <code_comparison>
-        <code title="Valid: A single blank line after the final use statement.">
+        <code title="Valid: A single blank line after the last import use statement.">
         <![CDATA[
 use \Foo;
 use \Bar;
@@ -44,7 +74,7 @@ class Baz
 }
         ]]>
         </code>
-        <code title="Invalid: No blank line after the final use statement.">
+        <code title="Invalid: No blank line after the last import use statement.">
         <![CDATA[
 use \Foo;
 use \Bar;
