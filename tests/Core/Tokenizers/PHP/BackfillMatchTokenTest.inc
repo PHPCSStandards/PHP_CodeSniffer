@@ -220,7 +220,7 @@ $a = MyClass::Match[$a];
 $a = $obj->match($param);
 
 /* testNoMatchMethodCallUpper */
-$a = $obj??->MATCH()->chain($param);
+$a = $obj?->MATCH()->chain($param);
 
 /* testNoMatchPropertyAccess */
 $a = $obj->match;
