@@ -13,6 +13,9 @@ use/* comment */Foo\Bar;
 use/** comment */Foo\Baz;
 use// comment
     Foo\Qux;
+use
+
+    Foo\Bar\Baz;
 
 
 namespace AnotherProject;
