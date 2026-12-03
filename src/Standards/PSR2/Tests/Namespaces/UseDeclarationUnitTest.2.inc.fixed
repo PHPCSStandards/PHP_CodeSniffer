@@ -16,6 +16,11 @@ use function My\Full\functionname as somefunction;
 use function My\Full\otherfunction;
 use const My\Full\constantname as someconstant;
 use const My\Full\otherconstant;
+use /* comment */Foo\Bar;
+use /** comment */Foo\Baz;
+use // comment
+    Foo\Qux;
+use Foo\Bar\Baz;
 
 
 namespace AnotherProject;

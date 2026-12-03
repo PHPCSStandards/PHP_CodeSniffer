@@ -47,11 +47,24 @@ class UseDeclarationSniff implements Sniff
         $tokens = $phpcsFile->getTokens();
 
         // One space after the use keyword.
-        if ($tokens[($stackPtr + 1)]['content'] !== ' ') {
+        $tokenAfterUse = ($stackPtr + 1);
+        if ($tokens[$tokenAfterUse]['content'] !== ' ') {
             $error = 'There must be a single space after the USE keyword';
             $fix   = $phpcsFile->addFixableError($error, $stackPtr, 'SpaceAfterUse');
             if ($fix === true) {
-                $phpcsFile->fixer->replaceToken(($stackPtr + 1), ' ');
+                if ($tokens[$tokenAfterUse]['code'] === T_WHITESPACE) {
+                    $nextNonWhitespace = $phpcsFile->findNext(T_WHITESPACE, $tokenAfterUse, null, true);
+
+                    $phpcsFile->fixer->beginChangeset();
+                    $phpcsFile->fixer->replaceToken($tokenAfterUse, ' ');
+                    for ($i = ($tokenAfterUse + 1); $i < $nextNonWhitespace; $i++) {
+                        $phpcsFile->fixer->replaceToken($i, '');
+                    }
+
+                    $phpcsFile->fixer->endChangeset();
+                } else {
+                    $phpcsFile->fixer->addContentBefore($tokenAfterUse, ' ');
+                }
             }
         }
 
