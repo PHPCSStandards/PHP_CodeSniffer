@@ -150,6 +150,8 @@ enum Issue1562: string {
         return $a;
     }
 
-    /* testEnumCaseAfterSwitchAsMethodName */
+    /* testEnumCaseAfterSwitchAsMethodName1 */
     case Bar = 'bar';
+    /* testEnumCaseAfterSwitchAsMethodName2 */
+    case Baz = 'baz';
 }

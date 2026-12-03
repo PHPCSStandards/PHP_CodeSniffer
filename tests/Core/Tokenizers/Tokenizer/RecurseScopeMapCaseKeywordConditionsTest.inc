@@ -143,8 +143,10 @@ enum Issue1562: string {
         return $a;
     }
 
-    /* testEnumCaseAfterSwitchAsMethodName */
+    /* testEnumCaseAfterSwitchAsMethodName1 */
     case Bar = 'bar';
+    /* testEnumCaseAfterSwitchAsMethodName2 */
+    case Baz = 'baz';
 }
 
 // Test for https://github.com/squizlabs/PHP_CodeSniffer/issues/497
