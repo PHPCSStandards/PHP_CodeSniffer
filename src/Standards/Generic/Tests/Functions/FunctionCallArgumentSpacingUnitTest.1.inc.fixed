@@ -201,3 +201,13 @@ $foobar = functionCallMatchParam(
 $result = \Fully\qualified($arg1, $arg2);
 $result = Partially\qualified($arg1, $arg2);
 $result = namespace\relative($arg1, $arg2);
+
+#[ValidMultiline(
+    name1: 'arg1',
+    name2: 'arg2',
+)]
+class Foo {}
+
+#[InvalidSpaceBeforeComma('arg1', 'arg2')]
+#[Attr('arg1'), InvalidTooMuchSpaceAfterComma(name1: 'arg1', name2: 'arg2')]
+class Bar {}

@@ -628,3 +628,48 @@ $anon = new class () {};
 
 // And anonymous object instantiations without parentheses are ignored.
 $anon = new class {};
+
+// Valid attribute instantiations.
+
+#[ValidWithoutParentheses]
+#[ValidWithParentheses()]
+#[ValidWithArguments('arg1', 'arg2')]
+#[ValidWithNamedArguments(name1: 'arg1', name2: 'arg2')]
+#[ValidMultiline(
+    'arg1',
+    'arg2',
+)]
+#[ValidMultilineMultipleArgumentsPerLine(
+    'arg1',
+    'arg2', 'arg3',
+)]
+// The space after the closing parenthesis is only checked when followed by a semicolon, which is never the case for attributes.
+#[ValidSpaceAfterCloseBracket() ]
+class Foo {}
+
+// Invalid attribute instantiations.
+
+#[InvalidSpaceBeforeOpenBracket()]
+#[InvalidSpaceAfterOpenBracket1()]
+#[Attr('arg1'), InvalidSpaceAfterOpenBracket2('arg1')]
+#[InvalidSpaceBeforeCloseBracket1(name1: 'arg1')]
+#[InvalidOpeningIndentation(
+    'arg1',
+)]
+#[InvalidContentAfterOpenBracket(
+    'arg1',
+)]
+#[InvalidCloseBracketLine(
+    'arg1'
+)]
+#[InvalidFirstArgumentPosition(
+    name1: 'arg1',
+)]
+#[InvalidEmptyLinesBetweenArguments(
+    'arg1',
+    'arg2',
+)]
+#[InvalidArgumentIndentation(
+    'arg1',
+)]
+class Bar {}

@@ -129,6 +129,16 @@ final class FunctionCallSignatureUnitTest extends AbstractSniffTestCase
             603 => 1,
             604 => 1,
             605 => 2,
+            633 => 1,
+            634 => 2,
+            635 => 1,
+            636 => 1,
+            637 => 1,
+            640 => 1,
+            643 => 2,
+            646 => 1,
+            650 => 1,
+            654 => 1,
         ];
     }
 
