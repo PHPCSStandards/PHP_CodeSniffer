@@ -99,16 +99,20 @@ class CyclomaticComplexitySniff implements Sniff
             }
         }
 
+        $name = $phpcsFile->getDeclarationName($stackPtr);
+
         if ($complexity > $this->absoluteComplexity) {
-            $error = 'Function\'s cyclomatic complexity (%s) exceeds allowed maximum of %s';
+            $error = 'Cyclomatic complexity of function %s() (%s) exceeds the allowed maximum of %s';
             $data  = [
+                $name,
                 $complexity,
                 $this->absoluteComplexity,
             ];
             $phpcsFile->addError($error, $stackPtr, 'MaxExceeded', $data);
         } elseif ($complexity > $this->complexity) {
-            $warning = 'Function\'s cyclomatic complexity (%s) exceeds %s; consider refactoring the function';
+            $warning = 'Cyclomatic complexity of function %s() (%s) exceeds %s; consider refactoring the function';
             $data    = [
+                $name,
                 $complexity,
                 $this->complexity,
             ];
