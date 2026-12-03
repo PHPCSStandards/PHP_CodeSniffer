@@ -744,6 +744,9 @@ class PHP extends Tokenizer
                         StatusWriter::write("* token $stackPtr changed from $type to T_STRING", 2);
                     }
 
+                    // Modify $tokens too so we don't have to take context sensitive keywords into account again later on.
+                    $tokens[$stackPtr][0] = T_STRING;
+
                     $finalTokens[$newStackPtr] = [
                         'code'    => T_STRING,
                         'type'    => 'T_STRING',
@@ -1328,12 +1331,20 @@ class PHP extends Tokenizer
             }
 
             /*
+                Reset the switch-case cache when a new switch is encountered, so "case" keywords
+                belonging to a previous switch can never be confused with those of the current switch.
+            */
+
+            if ($tokenIsArray === true && $token[0] === T_SWITCH) {
+                $switchCases = [];
+            }
+
+            /*
                 Convert enum "case" to T_ENUM_CASE
             */
 
             if ($tokenIsArray === true
                 && $token[0] === T_CASE
-                && isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === false
             ) {
                 $isEnumCase = false;
                 $scope      = 1;
@@ -2115,7 +2126,6 @@ class PHP extends Tokenizer
 
             if ($tokenIsArray === true
                 && $token[0] === T_DEFAULT
-                && isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === false
             ) {
                 for ($x = ($stackPtr + 1); $x < $numTokens; $x++) {
                     if ($tokens[$x] === ',') {
@@ -2347,31 +2357,6 @@ class PHP extends Tokenizer
             }
 
             /*
-                Tokens after a double colon may look like scope openers,
-                such as when writing code like Foo::NAMESPACE, but they are
-                only ever variables or strings.
-            */
-
-            if ($stackPtr > 1
-                && (is_array($tokens[($stackPtr - 1)]) === true
-                && $tokens[($stackPtr - 1)][0] === T_PAAMAYIM_NEKUDOTAYIM)
-                && $tokenIsArray === true
-                && $token[0] !== T_STRING
-                && $token[0] !== T_VARIABLE
-                && $token[0] !== T_DOLLAR
-                && isset(Tokens::EMPTY_TOKENS[$token[0]]) === false
-            ) {
-                $newToken            = [];
-                $newToken['code']    = T_STRING;
-                $newToken['type']    = 'T_STRING';
-                $newToken['content'] = $token[1];
-                $finalTokens[$newStackPtr] = $newToken;
-
-                $newStackPtr++;
-                continue;
-            }
-
-            /*
                 Backfill the T_FN token for PHP versions < 7.4.
             */
 
@@ -2482,7 +2467,8 @@ class PHP extends Tokenizer
             */
 
             if ($tokenIsArray === true
-                && ($token[0] === T_STRING
+                && (($token[0] === T_STRING
+                && isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === false)
                 || ($token[0] === T_EXIT
                 && (strtolower($token[1]) === 'exit' || strtolower($token[1]) === 'die')))
                 && (is_array($tokens[($stackPtr - 1)]) === false
