@@ -79,6 +79,10 @@ final class SwitchDeclarationUnitTest extends AbstractSniffTestCase
                     637 => 1,
                     644 => 1,
                 ];
+            case 'SwitchDeclarationUnitTest.3.inc':
+                return [
+                    8 => 1,
+                ];
             default:
                 return [];
         }
