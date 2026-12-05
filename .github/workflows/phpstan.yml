@@ -26,4 +26,4 @@ jobs:
       contents: read # To clone the repo.
 
     name: "PHPStan"
-    uses: PHPCSStandards/.github/.github/workflows/reusable-phpstan.yml@5a8a6fcf1ac33b3ec6d7b826c0f319eaa83581ff # v1.3.1
+    uses: PHPCSStandards/.github/.github/workflows/reusable-phpstan.yml@7954ef34252bc52caee65e3a7f8a2ae761c66d08 # v1.3.2
