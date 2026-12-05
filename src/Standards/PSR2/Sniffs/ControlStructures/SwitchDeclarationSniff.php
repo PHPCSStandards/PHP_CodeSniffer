@@ -111,6 +111,13 @@ class SwitchDeclarationSniff implements Sniff
                 }
             }
 
+            if (isset($tokens[$nextCase]['scope_opener']) === false
+                || isset($tokens[$nextCase]['scope_closer']) === false
+            ) {
+                // Parse error or live coding.
+                continue;
+            }
+
             $opener     = $tokens[$nextCase]['scope_opener'];
             $nextCloser = $tokens[$nextCase]['scope_closer'];
             if ($tokens[$opener]['code'] === T_COLON) {
@@ -367,6 +374,11 @@ class SwitchDeclarationSniff implements Sniff
                     while (($nextCase = $this->findNextCase($phpcsFile, ($nextCase + 1), $endOfSwitch)) !== false) {
                         if ($tokens[$nextCase]['code'] === T_DEFAULT) {
                             $hasDefaultBlock = true;
+                        }
+
+                        if (isset($tokens[$nextCase]['scope_opener']) === false) {
+                            // Parse error or live coding.
+                            return false;
                         }
 
                         $opener = $tokens[$nextCase]['scope_opener'];
