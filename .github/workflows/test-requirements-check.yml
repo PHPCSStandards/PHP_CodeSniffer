@@ -198,7 +198,7 @@ jobs:
 
     name: "Build Phar on PHP 8.0"
 
-    uses: ./.github/workflows/reusable-build-phar.yml
+    uses: $/.github/workflows/reusable-build-phar.yml
     with:
       uploadArtifacts: true
 
