@@ -55,6 +55,6 @@ jobs:
 
     name: "Build Phar on PHP: ${{ matrix.php }}"
 
-    uses: ./.github/workflows/reusable-build-phar.yml
+    uses: $/.github/workflows/reusable-build-phar.yml
     with:
       phpVersion: ${{ matrix.php }}
