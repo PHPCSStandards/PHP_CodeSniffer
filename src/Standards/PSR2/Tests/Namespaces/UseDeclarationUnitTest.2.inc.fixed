@@ -13,7 +13,7 @@ use BarClass as Bar;
 use FooClass;
 use BazClass as Baz;
 use FUNCTION My\Full\functionname as somefunction;
-use function My\Full\otherfunction;
+use FUNCTION My\Full\otherfunction;
 use /* comment */ const My\Full\constantname as someconstant;
 use const My\Full\otherconstant;
 use function My\Full\functionname;
