@@ -109,11 +109,10 @@ class UseDeclarationSniff implements Sniff
                 if ($fix === true) {
                     $nextNonEmpty  = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($stackPtr + 1), null, true);
                     $nextContentLc = strtolower($tokens[$nextNonEmpty]['content']);
+                    $baseUse       = $tokens[$stackPtr]['content'];
 
                     if ($nextContentLc === 'const' || $nextContentLc === 'function') {
-                        $baseUse = 'use ' . $tokens[$nextNonEmpty]['content'];
-                    } else {
-                        $baseUse = 'use';
+                        $baseUse .= ' ' . $tokens[$nextNonEmpty]['content'];
                     }
 
                     if ($tokens[($next + 1)]['code'] !== T_WHITESPACE) {
