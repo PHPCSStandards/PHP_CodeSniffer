@@ -17,6 +17,23 @@ use PHP_CodeSniffer\Util\Tokens;
 class UseDeclarationSniff implements Sniff
 {
 
+    /**
+     * Tokens which can be part of an import use statement, except the tokens ending the statement
+     * (T_SEMICOLON and T_CLOSE_TAG).
+     *
+     * @var array<int|string, int|string>
+     */
+    private const VALID_TOKENS = ( Tokens::EMPTY_TOKENS + [
+        T_STRING               => T_STRING,
+        T_NAME_QUALIFIED       => T_NAME_QUALIFIED,
+        T_NAME_FULLY_QUALIFIED => T_NAME_FULLY_QUALIFIED,
+        T_NS_SEPARATOR         => T_NS_SEPARATOR,
+        T_AS                   => T_AS,
+        T_COMMA                => T_COMMA,
+        T_OPEN_USE_GROUP       => T_OPEN_USE_GROUP,
+        T_CLOSE_USE_GROUP      => T_CLOSE_USE_GROUP,
+    ]);
+
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -68,24 +85,12 @@ class UseDeclarationSniff implements Sniff
             }
         }
 
-        $validTokens  = Tokens::EMPTY_TOKENS;
-        $validTokens += [
-            T_STRING               => T_STRING,
-            T_NAME_QUALIFIED       => T_NAME_QUALIFIED,
-            T_NAME_FULLY_QUALIFIED => T_NAME_FULLY_QUALIFIED,
-            T_NS_SEPARATOR         => T_NS_SEPARATOR,
-            T_AS                   => T_AS,
-            T_COMMA                => T_COMMA,
-            T_OPEN_USE_GROUP       => T_OPEN_USE_GROUP,
-            T_CLOSE_USE_GROUP      => T_CLOSE_USE_GROUP,
-        ];
-
-        $endOfStatement = $phpcsFile->findNext($validTokens, ($stackPtr + 1), null, true);
+        $endOfStatement = $phpcsFile->findNext(self::VALID_TOKENS, ( $stackPtr + 1), null, true);
         if ($endOfStatement === false
             || ($tokens[$endOfStatement]['code'] !== T_SEMICOLON && $tokens[$endOfStatement]['code'] !== T_CLOSE_TAG)
         ) {
             // Bow out if the statement contains a token that cannot be part of an import use statement
-            // or if it does not end with a semicolon or a PHP close tag. This can only happen with a
+            // or it does not end with a semicolon or a PHP close tag. This can only happen with a
             // parse error or during live coding.
             return;
         }
