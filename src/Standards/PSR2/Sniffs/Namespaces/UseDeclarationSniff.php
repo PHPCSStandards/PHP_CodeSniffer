@@ -18,8 +18,8 @@ class UseDeclarationSniff implements Sniff
 {
 
     /**
-     * Tokens which can be part of an import use statement, except the tokens ending the statement
-     * (T_SEMICOLON and T_CLOSE_TAG).
+     * Tokens which can be part of an import use statement, except T_SEMICOLON and T_CLOSE_TAG,
+     * which end the statement, and T_CLOSE_USE_GROUP, after which only the end of the statement can follow.
      *
      * @var array<int|string, int|string>
      */
@@ -31,7 +31,6 @@ class UseDeclarationSniff implements Sniff
         T_AS                   => T_AS,
         T_COMMA                => T_COMMA,
         T_OPEN_USE_GROUP       => T_OPEN_USE_GROUP,
-        T_CLOSE_USE_GROUP      => T_CLOSE_USE_GROUP,
     ]);
 
 
@@ -87,11 +86,12 @@ class UseDeclarationSniff implements Sniff
 
         $endOfStatement = $phpcsFile->findNext(self::VALID_TOKENS, ( $stackPtr + 1), null, true);
         if ($endOfStatement === false
-            || ($tokens[$endOfStatement]['code'] !== T_SEMICOLON && $tokens[$endOfStatement]['code'] !== T_CLOSE_TAG)
+            || ($tokens[$endOfStatement]['code'] !== T_SEMICOLON
+            && $tokens[$endOfStatement]['code'] !== T_CLOSE_TAG
+            && $tokens[$endOfStatement]['code'] !== T_CLOSE_USE_GROUP)
         ) {
-            // Bow out if the statement contains a token that cannot be part of an import use statement
-            // or it does not end with a semicolon or a PHP close tag. This can only happen with a
-            // parse error or during live coding.
+            // Bow out on parse errors and during live coding. A group use statement missing the semicolon
+            // after the closing curly brace is still accepted.
             return;
         }
 
