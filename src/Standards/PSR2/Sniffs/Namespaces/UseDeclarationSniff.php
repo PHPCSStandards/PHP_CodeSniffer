@@ -62,6 +62,17 @@ class UseDeclarationSniff implements Sniff
 
         $tokens = $phpcsFile->getTokens();
 
+        $endOfStatement = $phpcsFile->findNext(self::VALID_TOKENS, ($stackPtr + 1), null, true);
+        if ($endOfStatement === false
+            || ($tokens[$endOfStatement]['code'] !== T_SEMICOLON
+            && $tokens[$endOfStatement]['code'] !== T_CLOSE_TAG
+            && $tokens[$endOfStatement]['code'] !== T_CLOSE_USE_GROUP)
+        ) {
+            // Bow out on parse errors and during live coding. A group use statement missing the semicolon
+            // after the closing curly brace is still accepted.
+            return;
+        }
+
         // One space after the use keyword.
         $tokenAfterUse = ($stackPtr + 1);
         if ($tokens[$tokenAfterUse]['content'] !== ' ') {
@@ -82,17 +93,6 @@ class UseDeclarationSniff implements Sniff
                     $phpcsFile->fixer->addContentBefore($tokenAfterUse, ' ');
                 }
             }
-        }
-
-        $endOfStatement = $phpcsFile->findNext(self::VALID_TOKENS, ( $stackPtr + 1), null, true);
-        if ($endOfStatement === false
-            || ($tokens[$endOfStatement]['code'] !== T_SEMICOLON
-            && $tokens[$endOfStatement]['code'] !== T_CLOSE_TAG
-            && $tokens[$endOfStatement]['code'] !== T_CLOSE_USE_GROUP)
-        ) {
-            // Bow out on parse errors and during live coding. A group use statement missing the semicolon
-            // after the closing curly brace is still accepted.
-            return;
         }
 
         // Only one USE declaration allowed per statement.
