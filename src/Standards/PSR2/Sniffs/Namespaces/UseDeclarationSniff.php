@@ -70,6 +70,7 @@ class UseDeclarationSniff implements Sniff
         ) {
             // Bow out on parse errors and during live coding. A group use statement missing the semicolon
             // after the closing curly brace is still accepted.
+            // Note: it is not feasible to detect all parse errors, so some can still slip through.
             return;
         }
 
