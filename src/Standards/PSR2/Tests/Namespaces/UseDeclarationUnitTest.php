@@ -74,7 +74,7 @@ final class UseDeclarationUnitTest extends AbstractSniffTestCase
             case 'UseDeclarationUnitTest.13.inc':
             case 'UseDeclarationUnitTest.14.inc':
             case 'UseDeclarationUnitTest.16.inc':
-            case 'UseDeclarationUnitTest.17.inc':
+            case 'UseDeclarationUnitTest.24.inc':
                 return [2 => 1];
             case 'UseDeclarationUnitTest.15.inc':
                 return [
@@ -82,6 +82,8 @@ final class UseDeclarationUnitTest extends AbstractSniffTestCase
                     4 => 1,
                     5 => 1,
                 ];
+            case 'UseDeclarationUnitTest.26.inc':
+                return [6 => 1];
             default:
                 return [];
         }

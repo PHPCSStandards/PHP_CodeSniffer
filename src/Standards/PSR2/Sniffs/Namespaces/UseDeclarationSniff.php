@@ -17,6 +17,22 @@ use PHP_CodeSniffer\Util\Tokens;
 class UseDeclarationSniff implements Sniff
 {
 
+    /**
+     * Tokens which can be part of an import use statement, except T_SEMICOLON and T_CLOSE_TAG,
+     * which end the statement, and T_CLOSE_USE_GROUP, after which only the end of the statement can follow.
+     *
+     * @var array<int|string, int|string>
+     */
+    private const VALID_TOKENS = (Tokens::EMPTY_TOKENS + [
+        T_STRING               => T_STRING,
+        T_NAME_QUALIFIED       => T_NAME_QUALIFIED,
+        T_NAME_FULLY_QUALIFIED => T_NAME_FULLY_QUALIFIED,
+        T_NS_SEPARATOR         => T_NS_SEPARATOR,
+        T_AS                   => T_AS,
+        T_COMMA                => T_COMMA,
+        T_OPEN_USE_GROUP       => T_OPEN_USE_GROUP,
+    ]);
+
 
     /**
      * Returns an array of tokens this test wants to listen for.
@@ -45,6 +61,18 @@ class UseDeclarationSniff implements Sniff
         }
 
         $tokens = $phpcsFile->getTokens();
+
+        $endOfStatement = $phpcsFile->findNext(self::VALID_TOKENS, ($stackPtr + 1), null, true);
+        if ($endOfStatement === false
+            || ($tokens[$endOfStatement]['code'] !== T_SEMICOLON
+            && $tokens[$endOfStatement]['code'] !== T_CLOSE_TAG
+            && $tokens[$endOfStatement]['code'] !== T_CLOSE_USE_GROUP)
+        ) {
+            // Bow out on parse errors and during live coding. A group use statement missing the semicolon
+            // after the closing curly brace is still accepted.
+            // Note: it is not feasible to detect all parse errors, so some can still slip through.
+            return;
+        }
 
         // One space after the use keyword.
         $tokenAfterUse = ($stackPtr + 1);
