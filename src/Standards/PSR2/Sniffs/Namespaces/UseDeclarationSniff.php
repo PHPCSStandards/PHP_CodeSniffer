@@ -23,7 +23,7 @@ class UseDeclarationSniff implements Sniff
      *
      * @var array<int|string, int|string>
      */
-    private const VALID_TOKENS = ( Tokens::EMPTY_TOKENS + [
+    private const VALID_TOKENS = (Tokens::EMPTY_TOKENS + [
         T_STRING               => T_STRING,
         T_NAME_QUALIFIED       => T_NAME_QUALIFIED,
         T_NAME_FULLY_QUALIFIED => T_NAME_FULLY_QUALIFIED,
