@@ -51,6 +51,25 @@ class PHP extends Tokenizer
     private const PHP_LABEL_REGEX = '`^[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*$`';
 
     /**
+     * Tokens which are valid inside a group use statement, excluding T_FUNCTION and T_CONST
+     * (which are checked separately to distinguish them from declarations after an unclosed group use).
+     *
+     * @var array<int|string, true>
+     */
+    private const VALID_USE_GROUP_TOKENS = [
+        T_WHITESPACE           => true,
+        T_COMMENT              => true,
+        T_DOC_COMMENT          => true,
+        T_STRING               => true,
+        T_NAME_QUALIFIED       => true,
+        T_NAME_FULLY_QUALIFIED => true,
+        T_NS_SEPARATOR         => true,
+        T_AS                   => true,
+        ','                    => true,
+        '}'                    => true,
+    ];
+
+    /**
      * A list of tokens that are allowed to open a scope.
      *
      * This array also contains information about what kind of token the scope
@@ -599,6 +618,12 @@ class PHP extends Tokenizer
                 $lastNotEmptyToken = ($newStackPtr - 1);
             }
 
+            if ($insideUseGroup === true
+                && $this->isValidUseGroupToken($tokens, $stackPtr, $numTokens, $finalTokens[$lastNotEmptyToken]['code']) === false
+            ) {
+                $insideUseGroup = false;
+            }
+
             /*
                 If we are using \r\n newline characters, the \r and \n are sometimes
                 split over two tokens. This normally occurs after comments. We need
@@ -763,7 +788,7 @@ class PHP extends Tokenizer
                 convertion for constant names using reserved keywords.
             */
 
-            if ($tokenIsArray === true && $token[0] === T_CONST) {
+            if ($tokenIsArray === true && $token[0] === T_CONST && $insideUseGroup === false) {
                 $insideConstDeclaration = true;
             }
 
@@ -4054,6 +4079,176 @@ class PHP extends Tokenizer
         }
 
         return $closer;
+    }
+
+
+    /**
+     * Checks whether the current raw token can validly appear inside a group use statement.
+     *
+     * Used to recover from unclosed group use statements (parse errors / live coding)
+     * so that subsequent code is not tokenized as part of the group use.
+     *
+     * @param array      $tokens           The original array of tokens (as returned by token_get_all).
+     * @param int        $stackPtr         The current position in the token array.
+     * @param int        $numTokens        The total number of tokens in $tokens.
+     * @param int|string $lastNotEmptyCode The token code of the previous non-empty finalized token.
+     *
+     * @return bool
+     */
+    private function isValidUseGroupToken(array &$tokens, int $stackPtr, int $numTokens, $lastNotEmptyCode)
+    {
+        if ($tokens[$stackPtr] === '') {
+            // Token blanked out when merging split \r\n newlines.
+            return true;
+        }
+
+        $token        = (array) $tokens[$stackPtr];
+        $tokenIsArray = isset($token[1]);
+        $tokenCode    = $token[0];
+
+        // On PHP < 8.0, a qualified name starting with a reserved keyword (e.g. `Default\Foo`, `Function\Bar`)
+        // is initially tokenized as the keyword token followed by T_NS_SEPARATOR before being
+        // merged into T_NAME_QUALIFIED on the next iteration.
+        if (PHP_VERSION_ID < 80000
+            && $tokenIsArray === true
+            && $tokenCode !== T_NAMESPACE
+            && isset(Tokens::EMPTY_TOKENS[$tokenCode]) === false
+            && preg_match(self::PHP_LABEL_REGEX, $token[1]) === 1
+            && isset($tokens[($stackPtr + 1)], $tokens[($stackPtr + 2)]) === true
+            && is_array($tokens[($stackPtr + 1)]) === true
+            && $tokens[($stackPtr + 1)][0] === T_NS_SEPARATOR
+            && is_array($tokens[($stackPtr + 2)]) === true
+            && isset(Tokens::EMPTY_TOKENS[$tokens[($stackPtr + 2)][0]]) === false
+            && preg_match(self::PHP_LABEL_REGEX, $tokens[($stackPtr + 2)][1]) === 1
+        ) {
+            return true;
+        }
+
+        if ($tokenIsArray === true && ($tokenCode === T_FUNCTION || $tokenCode === T_CONST)) {
+            if ($lastNotEmptyCode !== T_OPEN_USE_GROUP && $lastNotEmptyCode !== T_COMMA) {
+                return false;
+            }
+
+            // Look ahead past the imported name to distinguish `use Foo\{function bar}`
+            // from a function/const declaration following an unclosed group use statement.
+            $nextNonEmpty = null;
+            for ($i = ($stackPtr + 1); $i < $numTokens; $i++) {
+                if ($tokens[$i] === null || $tokens[$i] === '') {
+                    continue;
+                }
+
+                if (is_array($tokens[$i]) === true
+                    && ($tokens[$i][0] === T_WHITESPACE
+                    || $tokens[$i][0] === T_DOC_COMMENT
+                    || ($tokens[$i][0] === T_COMMENT
+                    && (PHP_VERSION_ID >= 80000 || strpos($tokens[$i][1], '#[') !== 0)))
+                ) {
+                    continue;
+                }
+
+                $nextNonEmpty = $i;
+                break;
+            }
+
+            if ($nextNonEmpty === null) {
+                // Live coding at end of file.
+                return true;
+            }
+
+            $isValidNameStart = false;
+            if (is_array($tokens[$nextNonEmpty]) === true) {
+                if ($tokens[$nextNonEmpty][0] === T_STRING
+                    || $tokens[$nextNonEmpty][0] === T_NAME_QUALIFIED
+                ) {
+                    $isValidNameStart = true;
+                } elseif (PHP_VERSION_ID < 80000
+                    && $tokens[$nextNonEmpty][0] !== T_NAMESPACE
+                    && isset(Tokens::EMPTY_TOKENS[$tokens[$nextNonEmpty][0]]) === false
+                    && preg_match(self::PHP_LABEL_REGEX, $tokens[$nextNonEmpty][1]) === 1
+                    && isset($tokens[($nextNonEmpty + 1)], $tokens[($nextNonEmpty + 2)]) === true
+                    && is_array($tokens[($nextNonEmpty + 1)]) === true
+                    && $tokens[($nextNonEmpty + 1)][0] === T_NS_SEPARATOR
+                    && is_array($tokens[($nextNonEmpty + 2)]) === true
+                    && isset(Tokens::EMPTY_TOKENS[$tokens[($nextNonEmpty + 2)][0]]) === false
+                    && preg_match(self::PHP_LABEL_REGEX, $tokens[($nextNonEmpty + 2)][1]) === 1
+                ) {
+                    $isValidNameStart = true;
+                }
+            }
+
+            if ($isValidNameStart === false) {
+                return false;
+            }
+
+            // Skip past remaining namespace segments (e.g. PHP < 8.0 or comments around `\`).
+            $afterName  = null;
+            $expectPart = false;
+            for ($i = ($nextNonEmpty + 1); $i < $numTokens; $i++) {
+                if ($tokens[$i] === null || $tokens[$i] === '') {
+                    continue;
+                }
+
+                if (is_array($tokens[$i]) === true
+                    && ($tokens[$i][0] === T_WHITESPACE
+                    || $tokens[$i][0] === T_DOC_COMMENT
+                    || ($tokens[$i][0] === T_COMMENT
+                    && (PHP_VERSION_ID >= 80000 || strpos($tokens[$i][1], '#[') !== 0)))
+                ) {
+                    continue;
+                }
+
+                if ($expectPart === true) {
+                    if (is_array($tokens[$i]) === true
+                        && ($tokens[$i][0] === T_NAME_QUALIFIED
+                        || preg_match(self::PHP_LABEL_REGEX, $tokens[$i][1]) === 1)
+                    ) {
+                        $expectPart = false;
+                        continue;
+                    }
+
+                    $afterName = $i;
+                    break;
+                }
+
+                if (is_array($tokens[$i]) === true) {
+                    if ($tokens[$i][0] === T_NS_SEPARATOR) {
+                        $expectPart = true;
+                        continue;
+                    }
+
+                    if ($tokens[$i][0] === T_NAME_FULLY_QUALIFIED) {
+                        continue;
+                    }
+                }
+
+                $afterName = $i;
+                break;
+            }
+
+            if ($afterName === null) {
+                // Live coding at end of file.
+                return true;
+            }
+
+            $afterToken = $tokens[$afterName];
+            return ($afterToken === ','
+                || $afterToken === '}'
+                || (is_array($afterToken) === true && $afterToken[0] === T_AS));
+        }
+
+        if (isset(self::VALID_USE_GROUP_TOKENS[$tokenCode]) === true) {
+            if (PHP_VERSION_ID < 80000
+                && $tokenCode === T_COMMENT
+                && strpos($token[1], '#[') === 0
+            ) {
+                // PHP 8.0 attribute on PHP < 8.0.
+                return false;
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
 
