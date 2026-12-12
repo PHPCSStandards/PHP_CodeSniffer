@@ -265,7 +265,7 @@ final class BackfillEnumTest extends AbstractTokenizerTestCase
                 'testContent' => 'Enum',
             ],
             'not enum - interface named enum which extends'              => [
-                'testMarker'  => '/* testEnumAsClassNameWithExtends */',
+                'testMarker'  => '/* testEnumAsInterfaceWithExtends */',
                 'testContent' => 'Enum',
             ],
             'not enum - fetch property named enum with keyword after'    => [
