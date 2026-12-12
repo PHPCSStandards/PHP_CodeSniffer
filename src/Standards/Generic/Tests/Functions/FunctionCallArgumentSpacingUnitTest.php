@@ -73,6 +73,8 @@ final class FunctionCallArgumentSpacingUnitTest extends AbstractSniffTestCase
                     201 => 1,
                     202 => 1,
                     203 => 2,
+                    211 => 1,
+                    212 => 1,
                 ];
 
             default:
