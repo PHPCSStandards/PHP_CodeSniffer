@@ -155,3 +155,23 @@ enum Issue1562: string {
     /* testEnumCaseAfterSwitchAsMethodName2 */
     case Baz = 'baz';
 }
+
+enum Enum {
+    /* testEnumCaseInEnumWithLegalKeywordNameEnum */
+    case FOO;
+}
+
+enum if {
+    /* testEnumCaseInEnumWithIllegalKeywordNameIf */
+    case FOO;
+}
+
+enum clone {
+    /* testEnumCaseInEnumWithIllegalKeywordNameClone */
+    case FOO;
+}
+
+enum true: string {
+    /* testEnumCaseInEnumWithIllegalKeywordNameTrue */
+    case FOO = 'foo';
+}

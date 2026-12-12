@@ -1298,6 +1298,7 @@ class PHP extends Tokenizer
             if ($tokenIsArray === true
                 && $token[0] === T_STRING
                 && strtolower($token[1]) === 'enum'
+                && isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === false
             ) {
                 // Get the next non-empty token.
                 for ($i = ($stackPtr + 1); $i < $numTokens; $i++) {
@@ -1310,7 +1311,8 @@ class PHP extends Tokenizer
 
                 if (isset($tokens[$i]) === true
                     && is_array($tokens[$i]) === true
-                    && $tokens[$i][0] === T_STRING
+                    && ($tokens[$i][0] === T_STRING
+                    || isset(Tokens::CONTEXT_SENSITIVE_KEYWORDS[$tokens[$i][0]]) === true)
                 ) {
                     // Modify $tokens directly so we can use it later when converting enum "case".
                     $tokens[$stackPtr][0] = T_ENUM;
@@ -1322,7 +1324,8 @@ class PHP extends Tokenizer
                     $finalTokens[$newStackPtr] = $newToken;
 
                     if (PHP_CODESNIFFER_VERBOSITY > 1) {
-                        StatusWriter::write("* token $stackPtr changed from T_STRING to T_ENUM", 2);
+                        $type = Tokens::tokenName($token[0]);
+                        StatusWriter::write("* token $stackPtr changed from $type to T_ENUM", 2);
                     }
 
                     $newStackPtr++;
@@ -1351,6 +1354,12 @@ class PHP extends Tokenizer
 
                 for ($i = ($stackPtr - 1); $i > 0; $i--) {
                     if ($tokens[$i] === '}') {
+                        if ($scope === 0) {
+                            // This indicates a tokenizer error for the enum keyword.
+                            // Break out as we've definitely left the enum/switch.
+                            break;
+                        }
+
                         $scope++;
                         continue;
                     }

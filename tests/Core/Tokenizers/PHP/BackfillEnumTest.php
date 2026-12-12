@@ -122,6 +122,35 @@ final class BackfillEnumTest extends AbstractTokenizerTestCase
                 'openerOffset' => 4,
                 'closerOffset' => 5,
             ],
+            'enum keyword when "enum" is the name for the construct and implements'         => [
+                'testMarker'   => '/* testEnumWithEnumAsClassNameWithImplements */',
+                'testContent'  => 'enum',
+                'openerOffset' => 10,
+                'closerOffset' => 11,
+            ],
+
+            // Reserved keywords are not allowed as name for enum, but the tokenizer should
+            // still handle this correctly as otherwise, the scope setting for the rest of the
+            // file will be broken.
+            'enum keyword when "if" is the name for the construct (parse error)'            => [
+                'testMarker'   => '/* testEnumWithIfAsClassName */',
+                'testContent'  => 'enum',
+                'openerOffset' => 4,
+                'closerOffset' => 5,
+            ],
+            'enum keyword when "clone" is the name for the construct (parse error)'         => [
+                'testMarker'   => '/* testEnumWithCloneAsClassName */',
+                'testContent'  => 'enum',
+                'openerOffset' => 4,
+                'closerOffset' => 12,
+            ],
+            'enum keyword when "true" is the name for the construct (fatal error)'          => [
+                'testMarker'   => '/* testEnumWithTrueAsClassName */',
+                'testContent'  => 'enum',
+                'openerOffset' => 7,
+                'closerOffset' => 19,
+            ],
+
             'enum - declaration containing comment'                                         => [
                 'testMarker'   => '/* testDeclarationContainingComment */',
                 'testContent'  => 'enum',
@@ -169,8 +198,12 @@ final class BackfillEnumTest extends AbstractTokenizerTestCase
     public static function dataNotEnums()
     {
         return [
-            'not enum - construct named enum'                            => [
+            'not enum - enum construct named enum'                       => [
                 'testMarker'  => '/* testEnumAsClassNameAfterEnumKeyword */',
+                'testContent' => 'Enum',
+            ],
+            'not enum - enum construct named enum which implements'      => [
+                'testMarker'  => '/* testEnumAsClassNameWithImplementsAfterEnumKeyword */',
                 'testContent' => 'Enum',
             ],
             'not enum - class named enum'                                => [
@@ -222,6 +255,30 @@ final class BackfillEnumTest extends AbstractTokenizerTestCase
             'not enum - class constant fetch with enum as constant name' => [
                 'testMarker'  => '/* testClassConstantFetchWithEnumAsConstantName */',
                 'testContent' => 'ENUM',
+            ],
+            'not enum - class named enum which extends'                  => [
+                'testMarker'  => '/* testEnumAsClassNameWithExtends */',
+                'testContent' => 'Enum',
+            ],
+            'not enum - class named enum which implements'               => [
+                'testMarker'  => '/* testEnumAsClassNameWithImplements */',
+                'testContent' => 'Enum',
+            ],
+            'not enum - interface named enum which extends'              => [
+                'testMarker'  => '/* testEnumAsInterfaceWithExtends */',
+                'testContent' => 'Enum',
+            ],
+            'not enum - fetch property named enum with keyword after'    => [
+                'testMarker'  => '/* testPropertyFetchWithEnumAsPropertyNameAndKeywordAfter */',
+                'testContent' => 'enum',
+            ],
+            'not enum - nullsafe fetch property, keyword after'          => [
+                'testMarker'  => '/* testNullsafePropertyFetchWithEnumAsPropertyNameAndKeywordAfter */',
+                'testContent' => 'enum',
+            ],
+            'not enum - fetch class constant named enum, keyword after'  => [
+                'testMarker'  => '/* testClassConstantFetchWithEnumAsConstantNameAndKeywordAfter */',
+                'testContent' => 'enum',
             ],
             'parse error, not enum - enum declaration without name'      => [
                 'testMarker'  => '/* testParseErrorMissingName */',
