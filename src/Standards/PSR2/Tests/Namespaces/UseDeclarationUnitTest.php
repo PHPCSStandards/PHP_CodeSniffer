@@ -43,11 +43,12 @@ final class UseDeclarationUnitTest extends AbstractSniffTestCase
                     9  => 1,
                     10 => 1,
                     11 => 1,
-                    12 => 1,
-                    13 => 1,
+                    12 => 2,
                     14 => 1,
+                    15 => 1,
                     16 => 1,
-                    23 => 1,
+                    18 => 1,
+                    25 => 1,
                 ];
             case 'UseDeclarationUnitTest.3.inc':
                 return [

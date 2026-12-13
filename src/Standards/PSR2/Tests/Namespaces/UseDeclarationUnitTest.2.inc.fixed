@@ -4,18 +4,20 @@ namespace MyProject;
 use BarClass as Bar;
 use \My\Full\Classname as Another;
 use My\Full\NSname;
-use function My\Full\functionname as somefunction;
-use function My\Full\otherfunction;
-use const My\Full\constantname as someconstant;
-use const My\Full\otherconstant;
+USE function My\Full\functionname as somefunction;
+USE function My\Full\otherfunction;
+Use const My\Full\constantname as someconstant;
+Use const My\Full\otherconstant;
 
 use BarClass as Bar;
 use FooClass;
 use BazClass as Baz;
-use function My\Full\functionname as somefunction;
-use function My\Full\otherfunction;
-use const My\Full\constantname as someconstant;
+use FUNCTION My\Full\functionname as somefunction;
+use FUNCTION My\Full\otherfunction;
+use /* comment */ const My\Full\constantname as someconstant;
 use const My\Full\otherconstant;
+use function My\Full\functionname;
+use function My\Full\otherfunction;
 use /* comment */Foo\Bar;
 use /** comment */Foo\Baz;
 use // comment
