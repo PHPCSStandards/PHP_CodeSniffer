@@ -161,7 +161,8 @@ class UseDeclarationSniff implements Sniff
                                 $phpcsFile->fixer->replaceToken($i, '');
                             }
 
-                            if ($tokens[$next]['content'] === 'const' || $tokens[$next]['content'] === 'function') {
+                            $content = strtolower($tokens[$next]['content']);
+                            if ($content === 'const' || $content === 'function') {
                                 $phpcsFile->fixer->addContentBefore($next, 'use ');
                                 $next = $phpcsFile->findNext(Tokens::EMPTY_TOKENS, ($next + 1), $closingCurly, true);
                                 $phpcsFile->fixer->addContentBefore($next, str_replace('use ', '', $baseUse));
