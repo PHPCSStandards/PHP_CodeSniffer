@@ -189,6 +189,72 @@ function testHandlingExitDieTrueFalseNull() {
     echo \Null;
 }
 
+class NameAtStartOfAttribute {
+    /* testUnqualifiedNameAtStart */
+    #[Unqualified]
+    public function unqualifiedA() {}
+
+    /* testUnqualifiedNameAtStartWithParenthesis */
+    #[Unqualified()]
+    public function unqualifiedB() {}
+
+    /* testPartiallyQualifiedNameAtStart */
+    #[  Partially\Qualified  ]
+    public function partiallyQualified() {}
+
+    /* testFullyQualifiedNameAtStart */
+    #[\Fully\Qualified()]
+    public function fullyQualified() {}
+
+    /* testNamespaceRelativeNameAtStart */
+    #[namespace\Relative]
+    public function namespaceRelative() {}
+}
+
+class NameInMiddleOfAttribute {
+    #[
+        UnqualifiedA,
+        /* testUnqualifiedNameMiddle */
+        UnqualifiedB,
+        UnqualifiedC,
+    ]
+    public function ounqualifiedA() {}
+
+    #[UnqualifiedA, /* testUnqualifiedNameMiddleWithParenthesis */ UnqualifiedB(), UnqualifiedC(),]
+    public function unqualifiedB() {}
+
+    #[Unqualified,
+    /* testPartiallyQualifiedNameMiddle */ Partially\Qualified(),
+    Unqualified(false)]
+    public function partiallyQualified() {}
+
+    #[Unqualified, /* testFullyQualifiedNameMiddle */ \Fully\Qualified, Unqualified(false)]
+    public function fullyQualified() {}
+
+    #[Unqualified, /* testNamespaceRelativeNameMiddle */ namespace\Relative, Unqualified(false)]
+    public function namespaceRelative() {}
+}
+
+class NameAtEndOfAttribute {
+    #[UnqualifiedA, /* testUnqualifiedNameAtEnd */ UnqualifiedB]
+    public function ounqualifiedA() {}
+
+    #[UnqualifiedA,
+    /* testUnqualifiedNameAtEndWithParenthesis */ UnqualifiedB()]
+    public function unqualifiedB() {}
+
+    #[Unqualified,
+    /* testPartiallyQualifiedNameAtEnd */
+    Partially\Qualified]
+    public function partiallyQualified() {}
+
+    #[Unqualified, /* testFullyQualifiedNameAtEnd */ \Fully\Qualified,]
+    public function fullyQualified() {}
+
+    #[Unqualified, /* testNamespaceRelativeNameAtEnd */ namespace\Relative()]
+    public function namespaceRelative() {}
+}
+
 /* testInvalidInPHP8Whitespace */
 namespace \ Sublevel
           \ function_name();
