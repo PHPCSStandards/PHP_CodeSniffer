@@ -59,7 +59,7 @@ jobs:
       - name: "Install bashunit"
         shell: bash
         run: |
-          curl -sL https://bashunit.com/install.sh > install.sh
+          curl -sL --compressed https://bashunit.com/install.sh > install.sh
           chmod +x install.sh
           ./install.sh
 
