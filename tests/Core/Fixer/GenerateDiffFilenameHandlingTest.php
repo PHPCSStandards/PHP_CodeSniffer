@@ -88,7 +88,7 @@ final class GenerateDiffFilenameHandlingTest extends TestCase
      *
      * @return void
      *
-     * @throws \Exception To reate a test error if we couldn't restore the original test environment.
+     * @throws \Exception To create a test error if we couldn't restore the original test environment.
      */
     protected function tearDown(): void
     {
