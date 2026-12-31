@@ -92,7 +92,10 @@ final class GenerateDiffFilenameHandlingTest extends TestCase
      */
     protected function tearDown(): void
     {
-        if (getcwd() !== $this->originalWorkingDir) {
+        if (PHP_CODESNIFFER_CBF !== true
+            && isset($this->originalWorkingDir) === true
+            && getcwd() !== $this->originalWorkingDir
+        ) {
             if (chdir($this->originalWorkingDir) !== true) {
                 throw new Exception('Failed to change the current working directory back to what it was before the test');
             }
