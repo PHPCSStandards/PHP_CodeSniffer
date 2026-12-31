@@ -36,7 +36,7 @@ jobs:
 
     steps:
       - name: Trigger schema website update
-        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
+        uses: peter-evans/repository-dispatch@3f40440ec41d4ddbb8d5547227de8c83cd0ca85d # v4.0.2
         with:
           token: ${{ secrets.WORKFLOW_DISPATCH_PAT }}
           repository: PHPCSStandards/schema.phpcodesniffer.com
@@ -54,7 +54,7 @@ jobs:
 
     steps:
       - name: Trigger wiki update
-        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
+        uses: peter-evans/repository-dispatch@3f40440ec41d4ddbb8d5547227de8c83cd0ca85d # v4.0.2
         with:
           token: ${{ secrets.WORKFLOW_DISPATCH_DOCS_PAT }}
           repository: PHPCSStandards/PHP_CodeSniffer-documentation
