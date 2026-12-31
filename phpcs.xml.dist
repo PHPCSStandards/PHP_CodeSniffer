@@ -12,7 +12,7 @@
 
     <exclude-pattern>*/src/Standards/*/Tests/*\.inc$</exclude-pattern>
     <exclude-pattern>*/tests/Core/*/*\.inc$</exclude-pattern>
-    <exclude-pattern>*/tests/Core/*/Fixtures/*\.php$</exclude-pattern>
+    <exclude-pattern>*/tests/Core/*/Fixtures/*\.phpt?$</exclude-pattern>
     <exclude-pattern>*/tests/EndToEndBash/Fixtures/*\.inc$</exclude-pattern>
 
     <arg name="basepath" value="."/>
