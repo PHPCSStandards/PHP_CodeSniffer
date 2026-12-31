@@ -5,7 +5,7 @@ function tear_down() {
 }
 
 function is_version_supported_for_custom_message() {
-  ./tests/EndToEnd/do_shutdown_functions_run_on_out_of_memory.php
+  ./tests/EndToEndBash/do_shutdown_functions_run_on_out_of_memory.php
   echo $?
 }
 
