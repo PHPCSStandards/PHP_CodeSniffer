@@ -5,8 +5,7 @@ function tear_down() {
 }
 
 function is_version_supported_for_custom_message() {
-  ./tests/EndToEnd/do_shutdown_functions_run_on_out_of_memory.php
-  echo $?
+  ./tests/EndToEndBash/do_shutdown_functions_run_on_out_of_memory.php
 }
 
 function test_phpcs_out_of_memory_error_handling() {
@@ -16,7 +15,7 @@ function test_phpcs_out_of_memory_error_handling() {
 
   assert_contains "Fatal error: Allowed memory size" "$OUTPUT"
 
-  if [[ $(is_version_supported_for_custom_message) == 0 ]]; then
+  if is_version_supported_for_custom_message; then
     assert_contains "The PHP_CodeSniffer \"phpcs\" command ran out of memory." "$OUTPUT"
     assert_contains "Either raise the \"memory_limit\" of PHP in the php.ini file or raise the memory limit at runtime" "$OUTPUT"
     assert_contains "using \"phpcs -d memory_limit=512M\" (replace 512M with the desired memory limit)." "$OUTPUT"
@@ -30,7 +29,7 @@ function test_phpcbf_out_of_memory_error_handling() {
 
   assert_contains "Fatal error: Allowed memory size" "$OUTPUT"
 
-  if [[ $(is_version_supported_for_custom_message) == 0 ]]; then
+  if is_version_supported_for_custom_message; then
     assert_contains "The PHP_CodeSniffer \"phpcbf\" command ran out of memory." "$OUTPUT"
     assert_contains "Either raise the \"memory_limit\" of PHP in the php.ini file or raise the memory limit at runtime" "$OUTPUT"
     assert_contains "using \"phpcbf -d memory_limit=512M\" (replace 512M with the desired memory limit)." "$OUTPUT"
