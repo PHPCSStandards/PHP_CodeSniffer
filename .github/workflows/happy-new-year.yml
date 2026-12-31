@@ -46,10 +46,10 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
         run: |
           if [[ "${{ github.event_name }}" == 'schedule' ]]; then
-            echo "BASE=3.x" >> "$GITHUB_OUTPUT"
+            echo "BASE=4.x" >> "$GITHUB_OUTPUT"
           elif [[ "${{ github.event_name }}" == 'push' ]]; then
-            # Pull requests should always go to the base branch, even when triggered via a push to 4.x.
-            echo "BASE=3.x" >> "$GITHUB_OUTPUT"
+            # Pull requests should always go to the base branch, even when triggered via a push to 5.x.
+            echo "BASE=4.x" >> "$GITHUB_OUTPUT"
           else # = PR, manual run or manual (re-)run for a workflow triggered by a PR.
             echo "BASE=$HEAD_REF" >> "$GITHUB_OUTPUT"
           fi
