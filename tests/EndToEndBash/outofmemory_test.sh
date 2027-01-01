@@ -14,7 +14,8 @@ function test_phpcs_out_of_memory_error_handling() {
   # The exact exit code is not our concern, just that it's non-zero.
   assert_unsuccessful_code
 
-  assert_contains "Fatal error: Allowed memory size" "$OUTPUT"
+  # Sometimes there is one space between the colon and the message, sometimes there are two.
+  assert_matches "Fatal error: +Allowed memory size" "$OUTPUT"
 
   if [[ $(is_version_supported_for_custom_message) == 0 ]]; then
     assert_contains "The PHP_CodeSniffer \"phpcs\" command ran out of memory." "$OUTPUT"
@@ -28,7 +29,8 @@ function test_phpcbf_out_of_memory_error_handling() {
   # The exact exit code is not our concern, just that it's non-zero.
   assert_unsuccessful_code
 
-  assert_contains "Fatal error: Allowed memory size" "$OUTPUT"
+  # Sometimes there is one space between the colon and the message, sometimes there are two.
+  assert_matches "Fatal error: +Allowed memory size" "$OUTPUT"
 
   if [[ $(is_version_supported_for_custom_message) == 0 ]]; then
     assert_contains "The PHP_CodeSniffer \"phpcbf\" command ran out of memory." "$OUTPUT"
