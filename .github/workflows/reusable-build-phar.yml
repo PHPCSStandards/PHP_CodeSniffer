@@ -24,25 +24,35 @@ on:
         required: false
         default: false
 
+# Permissions should be configured at the job level.
+permissions: {}
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    permissions:
+      contents: read # To clone the repo.
+      attestations: write # To persist the attestation.
+      id-token: write # To mint the OIDC token necessary to request a Sigstore signing certificate.
+
     name: "Build Phar on PHP: ${{ inputs.phpVersion }}"
+    runs-on: ubuntu-latest
 
     continue-on-error: ${{ inputs.phpVersion == 'nightly' }}
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@44454db4f0199b8b9685a5d763dc37cbf79108e1 # 2.36.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ inputs.phpVersion }}
           coverage: none
           ini-values: phar.readonly=Off, error_reporting=-1, display_errors=On, display_startup_errors=On
+        env:
+          fail-fast: true
 
       - name: Build the phar files
         run: php scripts/build-phar.php
@@ -50,7 +60,7 @@ jobs:
       # Provide provenance for generated binaries.
       - name: Generate artifact attestations
         if: ${{ inputs.createAttestations == true }}
-        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: |
             ${{ github.workspace }}/phpcs.phar
@@ -58,7 +68,7 @@ jobs:
 
       - name: Upload the PHPCS phar
         if: ${{ inputs.uploadArtifacts == true }}
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: phpcs-phar
           path: ./phpcs.phar
@@ -67,7 +77,7 @@ jobs:
 
       - name: Upload the PHPCBF phar
         if: ${{ inputs.uploadArtifacts == true }}
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: phpcbf-phar
           path: ./phpcbf.phar

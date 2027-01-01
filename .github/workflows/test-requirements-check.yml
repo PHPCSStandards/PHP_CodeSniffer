@@ -35,28 +35,33 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Permissions should be configured at the job level.
+permissions: {}
+
 jobs:
   # Make sure that the files involved in the requirements check don't contain parse errors
   # for the PHP versions supported by the requirements check to prevent the tests being run
   # failing on the parse errors instead of on the requirements check
   # (which would easily go unnoticed).
   lint:
-    runs-on: ubuntu-latest
+    permissions:
+      contents: read # To clone the repo.
 
     strategy:
       matrix:
         php: ['5.3', '5.4', '5.5', '5.6', '7.0', '7.1']
 
     name: "Lint: PHP ${{ matrix.php }}"
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Install PHP
-        uses: shivammathur/setup-php@44454db4f0199b8b9685a5d763dc37cbf79108e1 # 2.36.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           coverage: none
@@ -85,6 +90,9 @@ jobs:
   #
   # The scripts involved in generating the matrix can be found in the `/scripts/` directory.
   prepare-matrix:
+    permissions:
+      contents: read # To clone the repo.
+
     needs: lint
 
     name: Get test matrix
@@ -95,16 +103,18 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Install PHP
-        uses: shivammathur/setup-php@44454db4f0199b8b9685a5d763dc37cbf79108e1 # 2.36.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: 'latest'
           ini-values: 'error_reporting=-1, display_errors=On, display_startup_errors=On'
           coverage: none
+        env:
+          fail-fast: true
 
       - name: Set matrix
         id: set-matrix
@@ -115,27 +125,32 @@ jobs:
 
   # Test that the requirements check works correctly when using a Composer install or git clone of PHPCS.
   test-plain:
+    permissions:
+      contents: read # To clone the repo.
+
     needs: prepare-matrix
 
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.prepare-matrix.outputs.MATRIX) }}
 
-    # yamllint disable-line rule:line-length
-    name: "Plain: ${{ matrix.cmd == 'phpcs' && 'cs' || 'cbf' }} / ${{ matrix.php }} / ${{ matrix.name }} (${{ matrix.os == 'ubuntu-latest' && 'nix' || 'Win' }})"
-
     continue-on-error: ${{ matrix.php == 'nightly' }}
+
+    name: >
+      Plain: ${{ matrix.cmd == 'phpcs' && 'cs' || 'cbf' }}
+      / ${{ matrix.php }} / ${{ matrix.name }}
+      (${{ matrix.os == 'ubuntu-latest' && 'nix' || 'Win' }})
 
     runs-on: ${{ matrix.os }}
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Install PHP
-        uses: shivammathur/setup-php@44454db4f0199b8b9685a5d763dc37cbf79108e1 # 2.36.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           ini-values: 'error_reporting=-1, display_errors=On, display_startup_errors=On'
@@ -174,37 +189,47 @@ jobs:
         run: exit 1
 
   build-phars:
+    permissions:
+      contents: read # To clone the repo.
+      attestations: write # To persist the attestation.
+      id-token: write # To mint the OIDC token necessary to request a Sigstore signing certificate.
+
     needs: lint
 
     name: "Build Phar on PHP 8.0"
 
-    uses: ./.github/workflows/reusable-build-phar.yml
+    uses: $/.github/workflows/reusable-build-phar.yml
     with:
       uploadArtifacts: true
 
   # Test that the requirements check works correctly when using a PHPCS/PHPCBF PHAR file.
   test-phar:
+    permissions:
+      contents: read # To clone the repo.
+
     needs: [prepare-matrix, build-phars]
 
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.prepare-matrix.outputs.MATRIX) }}
 
-    # yamllint disable-line rule:line-length
-    name: "PHAR: ${{ matrix.cmd == 'phpcs' && 'cs' || 'cbf' }} / ${{ matrix.php }} / ${{ matrix.name }} (${{ matrix.os == 'ubuntu-latest' && 'nix' || 'Win' }})"
-
     continue-on-error: ${{ matrix.php == 'nightly' }}
+
+    name: >
+      PHAR: ${{ matrix.cmd == 'phpcs' && 'cs' || 'cbf' }}
+      / ${{ matrix.php }} / ${{ matrix.name }}
+      (${{ matrix.os == 'ubuntu-latest' && 'nix' || 'Win' }})
 
     runs-on: ${{ matrix.os }}
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Install PHP
-        uses: shivammathur/setup-php@44454db4f0199b8b9685a5d763dc37cbf79108e1 # 2.36.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           ini-values: 'error_reporting=-1, display_errors=On, display_startup_errors=On'
@@ -214,7 +239,7 @@ jobs:
           fail-fast: true
 
       - name: Download the phar
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ matrix.cmd }}-phar
 

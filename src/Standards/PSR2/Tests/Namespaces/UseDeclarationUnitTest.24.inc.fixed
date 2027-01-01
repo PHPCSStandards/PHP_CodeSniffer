@@ -1,0 +1,3 @@
+<?php
+use My\Full\Classname as Another;
+use My\Full\NSname; ?>

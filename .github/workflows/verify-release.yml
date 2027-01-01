@@ -20,21 +20,23 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Permissions should be configured at the job level.
+permissions: {}
+
 jobs:
   ###############################################################
   # Trigger an update of the schema.phpcodesniffer.com website. #
   ###############################################################
   trigger-schema-site-update:
-    runs-on: ubuntu-latest
-
     # Only run this workflow in the context of this repo, don't run for changed workflow PR dry-runs.
     if: github.repository_owner == 'PHPCSStandards' && github.event_name != 'pull_request'
 
     name: "Trigger update of schema website"
+    runs-on: ubuntu-latest
 
     steps:
       - name: Trigger schema website update
-        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
+        uses: peter-evans/repository-dispatch@3f40440ec41d4ddbb8d5547227de8c83cd0ca85d # v4.0.2
         with:
           token: ${{ secrets.WORKFLOW_DISPATCH_PAT }}
           repository: PHPCSStandards/schema.phpcodesniffer.com
@@ -44,16 +46,15 @@ jobs:
   # Trigger an update of the documentation in the Wiki. #
   #######################################################
   trigger-wiki-update:
-    runs-on: ubuntu-latest
-
     # Only run this workflow in the context of this repo, don't run for changed workflow PR dry-runs.
     if: github.repository_owner == 'PHPCSStandards' && github.event_name != 'pull_request'
 
     name: "Trigger update of wiki"
+    runs-on: ubuntu-latest
 
     steps:
       - name: Trigger wiki update
-        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
+        uses: peter-evans/repository-dispatch@3f40440ec41d4ddbb8d5547227de8c83cd0ca85d # v4.0.2
         with:
           token: ${{ secrets.WORKFLOW_DISPATCH_DOCS_PAT }}
           repository: PHPCSStandards/PHP_CodeSniffer-documentation
@@ -63,8 +64,6 @@ jobs:
   # Verify the release is available in all the right places and works as expected. #
   ##################################################################################
   verify-available-downloads:
-    runs-on: ubuntu-latest
-
     # Only run this workflow in the context of this repo.
     if: github.repository_owner == 'PHPCSStandards'
 
@@ -80,10 +79,11 @@ jobs:
           - 'phpcbf'
 
     name: "${{ matrix.download_flavour }}: ${{ matrix.pharfile }}"
+    runs-on: ubuntu-latest
 
     steps:
       - name: Retrieve latest release info
-        uses: octokit/request-action@dad4362715b7fb2ddedf9772c8670824af564f0d # v2.4.0
+        uses: octokit/request-action@b91aabaa861c777dcdb14e2387e30eddf04619ae # v3.0.0
         id: get_latest_release
         with:
           route: GET /repos/PHPCSStandards/PHP_CodeSniffer/releases/latest
@@ -142,15 +142,22 @@ jobs:
           FINGERPRINT: "0xD91D86963AF3A29B6520462297B02DD8E5071466"
         run: gpg --keyserver "hkps://keys.openpgp.org" --recv-keys "$FINGERPRINT"
 
+      - name: Download public key (Aug 2026)
+        env:
+          FINGERPRINT: "0x5CB4F778BF9BC4FB67AE511D96E91A992CF22FF4"
+        run: gpg --keyserver "hkps://keys.openpgp.org" --recv-keys "$FINGERPRINT"
+
       - name: Verify signature of the PHAR file
         run: gpg --verify ${{ steps.source.outputs.FILE }}.asc ${{ steps.source.outputs.FILE }}
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@44454db4f0199b8b9685a5d763dc37cbf79108e1 # 2.36.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: 'latest'
           ini-values: error_reporting=-1, display_errors=On, display_startup_errors=On
           coverage: none
+        env:
+          fail-fast: true
 
       - name: Create a PHP file
         run: echo '<?php echo "Hello, World!";' > hello.php
@@ -176,8 +183,6 @@ jobs:
   # Verify install via PHIVE. #
   #############################
   verify-phive:
-    runs-on: ubuntu-latest
-
     # Only run this workflow in the context of this repo.
     if: github.repository_owner == 'PHPCSStandards'
 
@@ -189,6 +194,7 @@ jobs:
           - 'phpcbf'
 
     name: "PHIVE: ${{ matrix.pharfile }}"
+    runs-on: ubuntu-latest
 
     steps:
       # Phive does not support a stability flag yet, so it will always download the
@@ -216,17 +222,19 @@ jobs:
         run: "echo ${{ steps.version.outputs.TAG }}"
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@44454db4f0199b8b9685a5d763dc37cbf79108e1 # 2.36.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: 'latest'
           ini-values: error_reporting=-1, display_errors=On, display_startup_errors=On
           coverage: none
           tools: phive
+        env:
+          fail-fast: true
 
       - name: Install
         run: >
           phive install ${{ matrix.pharfile }} --copy
-          --trust-gpg-keys 689DAD778FF08760E046228BA978220305CD5C32,D91D86963AF3A29B6520462297B02DD8E5071466
+          --trust-gpg-keys 689DAD778FF08760E046228BA978220305CD5C32,D91D86963AF3A29B6520462297B02DD8E5071466,5CB4F778BF9BC4FB67AE511D96E91A992CF22FF4
 
       - name: "DEBUG: List files"
         run: ls -R

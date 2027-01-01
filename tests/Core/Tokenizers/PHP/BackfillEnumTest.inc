@@ -41,6 +41,22 @@ enum /* testEnumAsClassNameAfterEnumKeyword */ Enum {}
 /* testEnumIsCaseInsensitive */
 EnUm Enum {}
 
+/* testEnumWithEnumAsClassNameWithImplements */
+enum /* testEnumAsClassNameWithImplementsAfterEnumKeyword */ Enum implements Foo {}
+
+/* testEnumWithIfAsClassName */
+enum if {}
+
+/* testEnumWithCloneAsClassName */
+enum clone {
+    case FOO;
+}
+
+/* testEnumWithTrueAsClassName */
+enum true: string {
+    case FOO = 'foo';
+}
+
 /* testEnumUsedAsClassName */
 class Enum {
     /* testEnumUsedAsClassConstantName */
@@ -80,6 +96,24 @@ var = namespace\enum();
 echo Enum::CONSTANT;
 /* testClassConstantFetchWithEnumAsConstantName */
 echo ClassName::ENUM;
+
+/* testEnumAsClassNameWithExtends */
+class Enum extends Foo {}
+
+/* testEnumAsClassNameWithImplements */
+class Enum implements Foo {}
+
+/* testEnumAsInterfaceWithExtends */
+interface Enum extends Bar {}
+
+/* testPropertyFetchWithEnumAsPropertyNameAndKeywordAfter */
+$a = $o->enum and $b;
+
+/* testNullsafePropertyFetchWithEnumAsPropertyNameAndKeywordAfter */
+$a = $o?->enum and $b;
+
+/* testClassConstantFetchWithEnumAsConstantNameAndKeywordAfter */
+$a = Foo::enum and $b;
 
 /* testParseErrorMissingName */
 enum {

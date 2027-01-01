@@ -326,8 +326,12 @@ final class BackfillMatchTokenTest extends AbstractTokenizerTestCase
                 'testMarker'  => '/* testNoMatchExtendedClassDeclaration */',
                 'testContent' => 'Match',
             ],
-            'class_implements_declaration'         => [
-                'testMarker'  => '/* testNoMatchImplementedClassDeclaration */',
+            'class_implements, 1st interface'      => [
+                'testMarker'  => '/* testNoMatchImplemented1ClassDeclaration */',
+                'testContent' => 'Match',
+            ],
+            'class_implements, 2nd interface'      => [
+                'testMarker'  => '/* testNoMatchImplemented2ClassDeclaration */',
                 'testContent' => 'Match',
             ],
             'use_statement'                        => [

@@ -45,6 +45,7 @@ enum ComplexEnum: int implements SomeInterface
     public function someOtherMethod(): bool
     {
         switch (true):
+            /* testCaseInAlternativeSwitchInEnumIsNotEnumCase */
             case false:
         endswitch;
     }
@@ -65,17 +66,42 @@ switch (true) {
 /* testCaseConstantCloserMarker */
 }
 
+switch ($s):
+    /* testCaseInAlternativeSwitchIsNotEnumCase */
+    case CONSTANT:
+        enum Foo {
+            /* testEnumCaseNestedInAltSyntaxSwitch1 */
+            case NAME;
+        }
+        /* testCaseInAlternativeSwitchIsNotEnumCaseCloserMarker */
+        break;
+    /* testCaseInAlternativeSwitchWithSemicolonIsNotEnumCase */
+    case 'b';
+        enum Bar:int {
+            /* testEnumCaseNestedInAltSyntaxSwitch2 */
+            case NAME = 1;
+        }
+        /* testCaseInAlternativeSwitchWithSemicolonIsNotEnumCaseCloserMarker */
+        return;
+endswitch;
+
 switch ($x) {
     /* testCaseInSwitchWhenCreatingEnumInSwitch1 */
     case 'a': {
-        enum Foo {}
+        enum Foo {
+            /* testEnumCaseNestedInSwitch1 */
+            case NAME;
+        }
         break;
     /* testCaseInSwitchWhenCreatingEnumInSwitch1CloserMarker */
     }
 
     /* testCaseInSwitchWhenCreatingEnumInSwitch2 */
     case 'b';
-        enum Bar {}
+        enum Bar: int {
+            /* testEnumCaseNestedInSwitch2 */
+            case NAME = 1;
+        }
         /* testCaseInSwitchWhenCreatingEnumInSwitch2CloserMarker */
         break;
 }
@@ -97,6 +123,50 @@ enum Foo: string {
     case ARRAY = 'array';
     /* testKeywordAsEnumCaseNameShouldBeString8 */
     case EXIT = 'exit';
+}
+
+// Related to https://github.com/PHPCSStandards/PHP_CodeSniffer/pull/1532#issuecomment-7073446480
+enum NodeKind: string
+{
+    /* testEnumCaseNamedSwitch */
+    case Switch = 'Switch';
+    /* testNameAfterKeywordEnumCaseNameShouldBeString1 */
+    case SwitchBody = 'SwitchBody';
+    /* testNameAfterKeywordEnumCaseNameShouldBeString2 */
+    case SwitchBraceDelimitedBody = 'SwitchBraceDelimitedBody';
+    /* testEnumCaseNamedDeclare */
+    case Declare = 'Declare';
+}
+
+enum Issue1562: string {
+    public function switch($a) {
+        return $a;
+    }
+
+    /* testEnumCaseAfterSwitchAsMethodName1 */
+    case Bar = 'bar';
+    /* testEnumCaseAfterSwitchAsMethodName2 */
+    case Baz = 'baz';
+}
+
+enum Enum {
+    /* testEnumCaseInEnumWithLegalKeywordNameEnum */
+    case FOO;
+}
+
+enum if {
+    /* testEnumCaseInEnumWithIllegalKeywordNameIf */
+    case FOO;
+}
+
+enum clone {
+    /* testEnumCaseInEnumWithIllegalKeywordNameClone */
+    case FOO;
+}
+
+enum true: string {
+    /* testEnumCaseInEnumWithIllegalKeywordNameTrue */
+    case FOO = 'foo';
 }
 
 // Test for https://github.com/squizlabs/PHP_CodeSniffer/issues/497

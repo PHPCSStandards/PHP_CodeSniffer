@@ -33,7 +33,6 @@ class PHP extends Tokenizer
         T_ENUM_CASE                => true,
         T_EXTENDS                  => true,
         T_IMPLEMENTS               => true,
-        T_ATTRIBUTE                => true,
         T_NEW                      => true,
         T_CONST                    => true,
         T_NS_SEPARATOR             => true,
@@ -559,6 +558,8 @@ class PHP extends Tokenizer
         $insideUseGroup         = false;
         $insideConstDeclaration = false;
 
+        $switchCases = [];
+
         $commentTokenizer = new Comment();
 
         for ($stackPtr = 0; $stackPtr < $numTokens; $stackPtr++) {
@@ -698,8 +699,7 @@ class PHP extends Tokenizer
                 }
 
                 // Types in typed constants should not be touched, but the constant name should be.
-                if ((isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === true
-                    && $finalTokens[$lastNotEmptyToken]['code'] === T_CONST)
+                if ($finalTokens[$lastNotEmptyToken]['code'] === T_CONST
                     || $insideConstDeclaration === true
                 ) {
                     $preserveKeyword = true;
@@ -742,6 +742,9 @@ class PHP extends Tokenizer
                         $type = Tokens::tokenName($token[0]);
                         StatusWriter::write("* token $stackPtr changed from $type to T_STRING", 2);
                     }
+
+                    // Modify $tokens too so we don't have to take context sensitive keywords into account again later on.
+                    $tokens[$stackPtr][0] = T_STRING;
 
                     $finalTokens[$newStackPtr] = [
                         'code'    => T_STRING,
@@ -1022,13 +1025,13 @@ class PHP extends Tokenizer
                 provide a single string.
             */
 
-            if ($tokenIsArray === false && ($token[0] === '"' || $token[0] === 'b"')) {
+            if ($tokenIsArray === false && ($token[0] === '"' || strtolower($token[0]) === 'b"')) {
                 // Binary casts need a special token.
-                if ($token[0] === 'b"') {
+                if (strtolower($token[0]) === 'b"') {
                     $finalTokens[$newStackPtr] = [
                         'code'    => T_BINARY_CAST,
                         'type'    => 'T_BINARY_CAST',
-                        'content' => 'b',
+                        'content' => $token[0][0],
                     ];
                     $newStackPtr++;
                 }
@@ -1097,13 +1100,14 @@ class PHP extends Tokenizer
 
             if ($tokenIsArray === true
                 && $token[0] === T_CONSTANT_ENCAPSED_STRING
-                && (substr($token[1], 0, 2) === 'b"'
-                || substr($token[1], 0, 2) === "b'")
+                && strtolower($token[1][0]) === 'b'
+                && ($token[1][1] === '"'
+                || $token[1][1] === "'")
             ) {
                 $finalTokens[$newStackPtr] = [
                     'code'    => T_BINARY_CAST,
                     'type'    => 'T_BINARY_CAST',
-                    'content' => 'b',
+                    'content' => $token[1][0],
                 ];
                 $newStackPtr++;
                 $token[1] = substr($token[1], 1);
@@ -1130,6 +1134,8 @@ class PHP extends Tokenizer
 
             if (PHP_VERSION_ID < 80500
                 && $token[0] === '('
+                // We need - at least - two more tokens.
+                && ($stackPtr + 2) < $numTokens
             ) {
                 $content = $token[0];
                 $i       = ($stackPtr + 1);
@@ -1150,7 +1156,8 @@ class PHP extends Tokenizer
                     $content .= $tokens[$i][1];
                     ++$i;
 
-                    if (is_array($tokens[$i]) === true
+                    if ($i < $numTokens
+                        && is_array($tokens[$i]) === true
                         && $tokens[$i][0] === T_WHITESPACE
                         && strpos($tokens[$i][1], "\n") === false
                         && strpos($tokens[$i][1], "\r") === false
@@ -1159,7 +1166,7 @@ class PHP extends Tokenizer
                         ++$i;
                     }
 
-                    if ($tokens[$i][0] === ')') {
+                    if ($i < $numTokens && $tokens[$i][0] === ')') {
                         $content .= $tokens[$i][0];
 
                         $finalTokens[$newStackPtr] = [
@@ -1183,6 +1190,16 @@ class PHP extends Tokenizer
             */
 
             if ($tokenIsArray === true && $token[0] === T_START_HEREDOC) {
+                if (strtolower($token[1][0]) === 'b') {
+                    $finalTokens[$newStackPtr] = [
+                        'code'    => T_BINARY_CAST,
+                        'type'    => 'T_BINARY_CAST',
+                        'content' => $token[1][0],
+                    ];
+                    $newStackPtr++;
+                    $token[1] = substr($token[1], 1);
+                }
+
                 // Add the start heredoc token to the final array.
                 $finalTokens[$newStackPtr] = self::standardiseToken($token);
 
@@ -1280,6 +1297,7 @@ class PHP extends Tokenizer
             if ($tokenIsArray === true
                 && $token[0] === T_STRING
                 && strtolower($token[1]) === 'enum'
+                && isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === false
             ) {
                 // Get the next non-empty token.
                 for ($i = ($stackPtr + 1); $i < $numTokens; $i++) {
@@ -1292,7 +1310,8 @@ class PHP extends Tokenizer
 
                 if (isset($tokens[$i]) === true
                     && is_array($tokens[$i]) === true
-                    && $tokens[$i][0] === T_STRING
+                    && ($tokens[$i][0] === T_STRING
+                    || isset(Tokens::CONTEXT_SENSITIVE_KEYWORDS[$tokens[$i][0]]) === true)
                 ) {
                     // Modify $tokens directly so we can use it later when converting enum "case".
                     $tokens[$stackPtr][0] = T_ENUM;
@@ -1304,7 +1323,8 @@ class PHP extends Tokenizer
                     $finalTokens[$newStackPtr] = $newToken;
 
                     if (PHP_CODESNIFFER_VERBOSITY > 1) {
-                        StatusWriter::write("* token $stackPtr changed from T_STRING to T_ENUM", 2);
+                        $type = Tokens::tokenName($token[0]);
+                        StatusWriter::write("* token $stackPtr changed from $type to T_ENUM", 2);
                     }
 
                     $newStackPtr++;
@@ -1313,18 +1333,32 @@ class PHP extends Tokenizer
             }
 
             /*
+                Reset the switch-case cache when a new switch is encountered, so "case" keywords
+                belonging to a previous switch can never be confused with those of the current switch.
+            */
+
+            if ($tokenIsArray === true && $token[0] === T_SWITCH) {
+                $switchCases = [];
+            }
+
+            /*
                 Convert enum "case" to T_ENUM_CASE
             */
 
             if ($tokenIsArray === true
                 && $token[0] === T_CASE
-                && isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === false
             ) {
                 $isEnumCase = false;
                 $scope      = 1;
 
                 for ($i = ($stackPtr - 1); $i > 0; $i--) {
                     if ($tokens[$i] === '}') {
+                        if ($scope === 0) {
+                            // This indicates a tokenizer error for the enum keyword.
+                            // Break out as we've definitely left the enum/switch.
+                            break;
+                        }
+
                         $scope++;
                         continue;
                     }
@@ -1338,15 +1372,30 @@ class PHP extends Tokenizer
                         continue;
                     }
 
+                    if ($scope === 1 && $tokens[$i][0] === T_ENUM_CASE) {
+                        // A previous "case" in the same scope has already been identified as an enum case,
+                        // so this one is an enum case too. This prevents walking back to the enum keyword
+                        // for each case, which gets very slow for enums with lots of cases.
+                        $isEnumCase = true;
+                        break;
+                    }
+
+                    // Same as the enum-case above, but for switch-case.
+                    if ($scope === 1 && isset($switchCases[$i]) === true) {
+                        $switchCases[$stackPtr] = true;
+                        break;
+                    }
+
+                    if (($scope === 0 || $scope === 1) && $tokens[$i][0] === T_SWITCH) {
+                        $switchCases[$stackPtr] = true;
+                        break;
+                    }
+
                     if ($scope !== 0) {
                         continue;
                     }
 
-                    if ($tokens[$i][0] === T_SWITCH) {
-                        break;
-                    }
-
-                    if ($tokens[$i][0] === T_ENUM || $tokens[$i][0] === T_ENUM_CASE) {
+                    if ($tokens[$i][0] === T_ENUM) {
                         $isEnumCase = true;
                         break;
                     }
@@ -1375,7 +1424,8 @@ class PHP extends Tokenizer
                 Asymmetric visibility for PHP < 8.4
             */
 
-            if ($tokenIsArray === true
+            if (PHP_VERSION_ID < 80400
+                && $tokenIsArray === true
                 && in_array($token[0], [T_PUBLIC, T_PROTECTED, T_PRIVATE], true) === true
                 && ($stackPtr + 3) < $numTokens
                 && $tokens[($stackPtr + 1)] === '('
@@ -1619,18 +1669,8 @@ class PHP extends Tokenizer
                     && is_array($tokens[$i]) === false
                     && $tokens[$i] === ':'
                 ) {
-                    // Get the previous non-empty token.
-                    for ($j = ($stackPtr - 1); $j > 0; $j--) {
-                        if (is_array($tokens[$j]) === false
-                            || isset(Tokens::EMPTY_TOKENS[$tokens[$j][0]]) === false
-                        ) {
-                            break;
-                        }
-                    }
-
-                    if (is_array($tokens[$j]) === false
-                        && ($tokens[$j] === '('
-                        || $tokens[$j] === ',')
+                    if ($finalTokens[$lastNotEmptyToken]['code'] === T_OPEN_PARENTHESIS
+                        || $finalTokens[$lastNotEmptyToken]['code'] === T_COMMA
                     ) {
                         $newToken            = [];
                         $newToken['code']    = T_PARAM_NAME;
@@ -1905,7 +1945,8 @@ class PHP extends Tokenizer
                 So look for and combine these tokens in earlier versions.
             */
 
-            if ($tokenIsArray === true
+            if (PHP_VERSION_ID < 70400
+                && $tokenIsArray === true
                 && $token[0] === T_COALESCE
                 && isset($tokens[($stackPtr + 1)]) === true
                 && $tokens[($stackPtr + 1)][0] === '='
@@ -1928,7 +1969,8 @@ class PHP extends Tokenizer
                 So look for and combine these tokens in earlier versions.
             */
 
-            if ($tokenIsArray === false
+            if (PHP_VERSION_ID < 80000
+                && $tokenIsArray === false
                 && $token[0] === '?'
                 && isset($tokens[($stackPtr + 1)]) === true
                 && is_array($tokens[($stackPtr + 1)]) === true
@@ -2038,23 +2080,20 @@ class PHP extends Tokenizer
                 || $token[0] === T_MATCH)
             ) {
                 $isMatch = false;
-                for ($x = ($stackPtr + 1); $x < $numTokens; $x++) {
-                    if (isset($tokens[$x][0], Tokens::EMPTY_TOKENS[$tokens[$x][0]]) === true) {
-                        continue;
-                    }
+                if (isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === false) {
+                    for ($x = ($stackPtr + 1); $x < $numTokens; $x++) {
+                        if (isset($tokens[$x][0], Tokens::EMPTY_TOKENS[$tokens[$x][0]]) === true) {
+                            continue;
+                        }
 
-                    if ($tokens[$x] !== '(') {
-                        // This is not a match expression.
+                        if ($tokens[$x] !== '(') {
+                            // This is not a match expression.
+                            break;
+                        }
+
+                        $isMatch = true;
                         break;
                     }
-
-                    if (isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === true) {
-                        // Also not a match expression.
-                        break;
-                    }
-
-                    $isMatch = true;
-                    break;
                 }
 
                 if ($isMatch === true && $token[0] === T_STRING) {
@@ -2095,7 +2134,6 @@ class PHP extends Tokenizer
 
             if ($tokenIsArray === true
                 && $token[0] === T_DEFAULT
-                && isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === false
             ) {
                 for ($x = ($stackPtr + 1); $x < $numTokens; $x++) {
                     if ($tokens[$x] === ',') {
@@ -2327,35 +2365,11 @@ class PHP extends Tokenizer
             }
 
             /*
-                Tokens after a double colon may look like scope openers,
-                such as when writing code like Foo::NAMESPACE, but they are
-                only ever variables or strings.
-            */
-
-            if ($stackPtr > 1
-                && (is_array($tokens[($stackPtr - 1)]) === true
-                && $tokens[($stackPtr - 1)][0] === T_PAAMAYIM_NEKUDOTAYIM)
-                && $tokenIsArray === true
-                && $token[0] !== T_STRING
-                && $token[0] !== T_VARIABLE
-                && $token[0] !== T_DOLLAR
-                && isset(Tokens::EMPTY_TOKENS[$token[0]]) === false
-            ) {
-                $newToken            = [];
-                $newToken['code']    = T_STRING;
-                $newToken['type']    = 'T_STRING';
-                $newToken['content'] = $token[1];
-                $finalTokens[$newStackPtr] = $newToken;
-
-                $newStackPtr++;
-                continue;
-            }
-
-            /*
                 Backfill the T_FN token for PHP versions < 7.4.
             */
 
-            if ($tokenIsArray === true
+            if (PHP_VERSION_ID < 70400
+                && $tokenIsArray === true
                 && $token[0] === T_STRING
                 && strtolower($token[1]) === 'fn'
                 && isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === false
@@ -2461,7 +2475,8 @@ class PHP extends Tokenizer
             */
 
             if ($tokenIsArray === true
-                && ($token[0] === T_STRING
+                && (($token[0] === T_STRING
+                && isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === false)
                 || ($token[0] === T_EXIT
                 && (strtolower($token[1]) === 'exit' || strtolower($token[1]) === 'die')))
                 && (is_array($tokens[($stackPtr - 1)]) === false
@@ -2565,8 +2580,7 @@ class PHP extends Tokenizer
 
                     // True/false/parent/self/static in typed constants should be fixed to their own token,
                     // but the constant name should not be.
-                    if ((isset(static::T_STRING_CONTEXTS[$finalTokens[$lastNotEmptyToken]['code']]) === true
-                        && $finalTokens[$lastNotEmptyToken]['code'] === T_CONST)
+                    if ($finalTokens[$lastNotEmptyToken]['code'] === T_CONST
                         || $insideConstDeclaration === true
                     ) {
                         // Find the next non-empty token.
@@ -2580,7 +2594,7 @@ class PHP extends Tokenizer
                             break;
                         }
 
-                        if ($tokens[$i] === '=') {
+                        if ($i < $numTokens && $tokens[$i] === '=') {
                             $preserveTstring        = true;
                             $insideConstDeclaration = false;
                         }
@@ -2668,16 +2682,7 @@ class PHP extends Tokenizer
                     $isInlineIf = true;
 
                     // Make sure this isn't a named parameter label.
-                    // Get the previous non-empty token.
-                    for ($i = ($stackPtr - 1); $i > 0; $i--) {
-                        if (is_array($tokens[$i]) === false
-                            || isset(Tokens::EMPTY_TOKENS[$tokens[$i][0]]) === false
-                        ) {
-                            break;
-                        }
-                    }
-
-                    if ($tokens[$i][0] === T_PARAM_NAME) {
+                    if ($finalTokens[$lastNotEmptyToken]['code'] === T_PARAM_NAME) {
                         $isInlineIf = false;
                         if (PHP_CODESNIFFER_VERBOSITY > 1) {
                             StatusWriter::write('* token is parameter label, not T_INLINE_ELSE', 2);
@@ -2687,6 +2692,11 @@ class PHP extends Tokenizer
                     if ($isInlineIf === true) {
                         // Make sure this isn't a return type separator.
                         for ($i = ($stackPtr - 1); $i > 0; $i--) {
+                            if (isset($tokens[$i]) === false) {
+                                // Ignore skipped tokens (related to PHP 8+ slash/hash comment vs new line retokenization).
+                                continue;
+                            }
+
                             if (is_array($tokens[$i]) === false
                                 || ($tokens[$i][0] !== T_DOC_COMMENT
                                 && $tokens[$i][0] !== T_COMMENT
@@ -2714,6 +2724,11 @@ class PHP extends Tokenizer
                             // Note that we need to skip T_STRING tokens here as these
                             // can be function names.
                             for ($i--; $i > 0; $i--) {
+                                if (isset($tokens[$i]) === false) {
+                                    // Ignore skipped tokens (related to PHP 8+ slash/hash comment vs new line retokenization).
+                                    continue;
+                                }
+
                                 if (is_array($tokens[$i]) === false
                                     || ($tokens[$i][0] !== T_DOC_COMMENT
                                     && $tokens[$i][0] !== T_COMMENT

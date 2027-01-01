@@ -144,3 +144,13 @@ interface PHP84HookedProperty {
 }
 
 (VOID) php85();
+
+$var = b"binary $foo";
+$var = B'binary string';
+
+$var = b<<<"EOD"
+binary $foo
+EOD;
+$var = B<<<'EOD'
+binary string
+EOD;

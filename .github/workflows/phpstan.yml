@@ -17,7 +17,13 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Permissions should be configured at the job level.
+permissions: {}
+
 jobs:
   phpstan:
+    permissions:
+      contents: read # To clone the repo.
+
     name: "PHPStan"
-    uses: PHPCSStandards/.github/.github/workflows/reusable-phpstan.yml@0d44fe2771ae7bc1254a0a4ec596d8110d16d3dc # v1.1.1
+    uses: PHPCSStandards/.github/.github/workflows/reusable-phpstan.yml@7954ef34252bc52caee65e3a7f8a2ae761c66d08 # v1.3.2

@@ -45,7 +45,7 @@ $var = (unset)$var2;
 $var = (unset)          $var2;
 
 $var = b"binary $foo";
-$var = b"binary string";
+$var = B"binary string";
 $var = b'binary string';
 $var = (binary) $string;
 $var = (binary)$string;
@@ -102,3 +102,10 @@ $var = (	int		)$tabsInsideParenthesis;
 (void) callMe();
 (void)callMe();
 (void)   callMe();
+
+$var = b<<<EOD
+binary $foo
+EOD;
+$var = B<<<'EOD'
+binary string
+EOD;

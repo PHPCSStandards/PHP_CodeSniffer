@@ -5,10 +5,12 @@ Note: these lists may be incomplete and should be regarded as a starting point t
 
 ## Stop support for old major
 
+- [ ] Close any, potentially still open, milestone for the old major and if there is anything of significance which was merged into the milestone, do a final release.
 - [ ] Remove "old major" from workflows in the **oldest major still supported**.
     I.e. when support for 3.x will be stopped, `3.x` should be removed from the workflows in the `4.x` branch (not from the 3.x branch).
 - [ ] Update target branch in the `.github/dependabot.yml` file in the **oldest major still supported** to be that oldest major.
 - [ ] Update target branch (`BASE`) in the `.github/workflows/happy-new-year.yml` file in the **oldest major still supported** to be that oldest major.
+- [ ] In GH Settings -> Branches -> Branch Protection, "lock" the old branch and make it read-only and do not allow bypassing these settings.
 
 
 ## Start branch for next major
@@ -31,3 +33,11 @@ In the new branch:
 - [ ] If the next major includes a PHP version drop, that should be the one of the first commits
     Example: a7a27b9413106cf4bf10514d6ce93658899ec279
     Also update relevant files from 19724954edc7997125040fbf84eddffca99d674f
+- [ ] If applicable, modernize the code in the following files to use the minimum PHP version of the _previous_ major.
+    I.e. PHPCS 3.x had a minimum of PHP 5.4. PHPCS 4.x has a minimum of PHP 7.2.
+    In the 4.x branch, the below files must still be compatible with PHP 5.4.
+    In the 5.x branch, the below files can be modernized to be compatible with PHP 7.2.
+    Includes updating the warning in the file docblock for these files.
+    - `bin/phpcs`
+    - `bin/phpcbf`
+    - `requirements.php`

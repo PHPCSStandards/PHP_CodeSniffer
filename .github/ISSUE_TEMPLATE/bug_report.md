@@ -55,7 +55,7 @@ A clear and concise description of what you expected to happen.
 |-----------------------------|---------------------------------------------------------------------------- |
 | Operating System            | (e.g., Windows 10, MacOS 10.15)                                                           |
 | PHP version                      | (e.g., 7.2, 8.1)                                                                                          |
-| PHP_CodeSniffer version | (e.g., 3.13.4, 4.x)                                                                                  |
+| PHP_CodeSniffer version | (e.g., 4.0.2, 4.x)                                                                                   |
 | Standard                          | (e.g., PSR2, PSR12, Squiz, custom)                                                          |
 | Install type                       | (e.g. Composer (global/local), PHAR, git clone, other (please expand)) |
 

@@ -5,7 +5,6 @@ on:
   # Prevent the build from running when there are only irrelevant changes.
   push:
     branches:
-      - 3.x
       - 4.x
     tags:
       - '**'
@@ -21,13 +20,19 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Permissions should be configured at the job level.
+permissions: {}
+
 jobs:
   bash-tests:
     runs-on: 'ubuntu-latest'
 
+    permissions:
+      contents: read # To clone the repo.
+
     strategy:
       matrix:
-        php: ['7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', 'nightly']
+        php: ['7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6', 'nightly']
 
     name: "E2E Bash PHP: ${{ matrix.php }}"
 
@@ -45,7 +50,7 @@ jobs:
       - name: "Install bashunit"
         shell: bash
         run: |
-          curl -s https://bashunit.typeddevs.com/install.sh > install.sh
+          curl -sL --compressed https://bashunit.com/install.sh > install.sh
           chmod +x install.sh
           ./install.sh
 
@@ -56,9 +61,12 @@ jobs:
   phpt-tests:
     runs-on: 'ubuntu-latest'
 
+    permissions:
+      contents: read # To clone the repo.
+
     strategy:
       matrix:
-        php: ['7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', 'nightly']
+        php: ['7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6', 'nightly']
 
     name: "E2E phpt PHP: ${{ matrix.php }}"
 
@@ -69,16 +77,18 @@ jobs:
         run: git config --global core.autocrlf input
 
       - name: Checkout code
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Install PHP
-        uses: shivammathur/setup-php@44454db4f0199b8b9685a5d763dc37cbf79108e1 # 2.36.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           ini-values: "error_reporting=-1, display_errors=On, display_startup_errors=On"
           coverage: none
+        env:
+          fail-fast: true
 
       # Install dependencies and handle caching in one go.
       # @link https://github.com/marketplace/actions/install-php-dependencies-with-composer
